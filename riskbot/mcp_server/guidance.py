@@ -13,6 +13,7 @@ from __future__ import annotations
 
 from riskbot.contract import catalog
 from riskbot.contract.types import QuestionId
+from riskbot.mcp_server.escape import one_line
 
 __all__ = ["SERVER_INSTRUCTIONS", "PROMPTS", "render_prompt"]
 
@@ -76,7 +77,7 @@ def render_prompt(name: str, dataset_hint: str | None = None) -> str:
     """
     question, title, focus = PROMPTS[name]
     info = catalog.QUESTIONS[question]
-    hint = (dataset_hint or "").strip()
+    hint = one_line(dataset_hint or "")
     if hint:
         data_step = (
             f"The user describes the data as: \"{hint}\". Build a `{info.dataset_kind.value}` dataset from it "

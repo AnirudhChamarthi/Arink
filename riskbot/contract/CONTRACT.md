@@ -1,4 +1,4 @@
-# Riskbot v2 contract (version 2.0.1)
+# Riskbot v2 contract (version 2.2.0)
 
 This document and the Python package `riskbot/contract/` together are the contract that links every
 component. The code is authoritative where the two differ; report any difference as a contract issue.
@@ -223,3 +223,13 @@ integrator decides, bumps `CONTRACT_VERSION`, regenerates `contract/generated/` 
 - 2.0.1 (2026-11-24): q1.data_quality outlier rule changed from a global raw-MAD threshold (flagged ~200 genuine
   stress-period returns on the sample) to 10 robust sigmas around a centred 63-day rolling median (requested by the
   market component).
+- 2.1.0: Ident/Name/Text length bounds on identifiers, names and free text; every model is `extra=forbid` and rejects
+  NaN/inf; duplicate position tickers, asset/funding/hedge ids, loan/deposit segments and climate issuers are rejected;
+  simple returns below -1 are rejected; `|market_value| <= evic` for climate holdings; `emissions_year <= as_of` year;
+  seeds limited to 0..2**63-1; `insufficient_data` label added.
+- 2.2.0: nulls rejected. `MarketDataset.returns` series no longer accept `None` entries (an MCP client serialising NaN
+  as null previously passed a missing value silently); a clear validation error names the ticker and index.
+  Missing observations are expressed only by the explicit `MarketDataset.missing` mask (ticker -> indices into
+  `dates`, unique and in range); the stored value at a masked index is a placeholder (0.0) that consumers ignore
+  (`MarketDataset.returns_with_gaps(ticker)` yields None there). q1.data_quality reports masked entries as
+  `missing_returns` and the VaR models drop those dates.

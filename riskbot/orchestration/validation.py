@@ -78,4 +78,20 @@ def resolve_plan(request: RunRequest) -> QuestionPlan:
         raise ValidationFailed(
             f"plan.question {plan.question.value} does not match request.question {request.question.value}"
         )
+    for extra in plan.extras:
+        owner = _extra_question(extra.model_id)
+        if owner is not None and owner != request.question:
+            raise ValidationFailed(
+                f"extra {extra.model_id} belongs to question {owner.value}, not {request.question.value}",
+                model_id=extra.model_id, expected=request.question.value, got=owner.value,
+            )
     return plan
+
+
+def _extra_question(model_id: str) -> QuestionId | None:
+    """Question owning ``model_id`` (catalogue spec, else its 'qN.' prefix); ``None`` if unknown."""
+    spec = catalog.MODEL_SPECS.get(model_id)
+    if spec is not None:
+        return spec.question
+    prefix = model_id.split(".", 1)[0]
+    return next((q for q in QuestionId if q.value.split("_", 1)[0] == prefix), None)

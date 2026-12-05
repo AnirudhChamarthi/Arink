@@ -264,7 +264,7 @@ Q3_TRANSITION = ModelSpec(
         MetricSpec(key="estimated_share", unit=Unit.FRACTION, description="Share of financed emissions imputed.",
                    higher_is_worse=True),
     ],
-    labels={"exposure_level": ["low", "moderate", "high"]},
+    labels={"exposure_level": ["low", "moderate", "high", "insufficient_data"]},  # insufficient_data: 2.1.0
     method_param="missing_data",
 )
 

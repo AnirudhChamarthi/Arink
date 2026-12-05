@@ -50,8 +50,10 @@ def _dataset(R, tickers=None, qty=None, start=dt.date(2020, 1, 1), cash=0.0):
     pos = [MarketPosition(ticker=t, quantity=q, price=10.0) for t, q in zip(tickers, qty)]
     if cash:
         pos.append(MarketPosition(ticker="CASH", asset_class="cash", quantity=cash, price=1.0))
-    rets = {t: [None if np.isnan(v) else float(v) for v in R[:, j]] for j, t in enumerate(tickers)}
-    return MarketDataset(name="test", as_of=dates[-1], synthetic=True, positions=pos, dates=dates, returns=rets)
+    rets = {t: [0.0 if np.isnan(v) else float(v) for v in R[:, j]] for j, t in enumerate(tickers)}
+    miss = {t: [int(i) for i in np.flatnonzero(np.isnan(R[:, j]))] for j, t in enumerate(tickers) if np.isnan(R[:, j]).any()}
+    return MarketDataset(name="test", as_of=dates[-1], synthetic=True, positions=pos, dates=dates, returns=rets,
+                         missing=miss)
 
 
 # --------------------------------------------------------------------------------------------
@@ -73,10 +75,9 @@ def test_sample_dataset_design(ds):
     assert len({p.sector for p in ds.positions if p.sector}) >= 6
     assert 760 <= len(ds.dates) <= 800 and ds.dates[-1] == dt.date(2026, 10, 30) == ds.as_of
     assert all(d.weekday() < 5 for d in ds.dates)
-    flat = [v for s in ds.returns.values() for v in s]
-    assert 0 < sum(v is None for v in flat) <= 20
+    assert 0 < sum(len(v) for v in ds.missing.values()) <= 20
     # correlations in roughly the designed 0.2-0.6 band (outside the stress window)
-    full = np.array([[np.nan if v is None else v for v in s] for s in ds.returns.values()]).T
+    full = np.array([[np.nan if v is None else v for v in ds.returns_with_gaps(t)] for t in ds.returns]).T
     R = full[300:]
     R = R[~np.isnan(R).any(axis=1)]
     C = np.corrcoef(R, rowvar=False)
@@ -293,3 +294,58 @@ def test_dict_dataset_accepted(ds):
     out = VarModel().run(ds.model_dump(mode="json"), {"method": "normal", "bootstrap": 0, "backtest": False}, 1)
     ref = VarModel().run(ds, {"method": "normal", "bootstrap": 0, "backtest": False}, 1)
     assert out.metrics["var"].value == ref.metrics["var"].value
+
+
+# --------------------------------------------------------------------------------------------
+# Degenerate inputs: zero-variance FHS and duplicate tickers
+# --------------------------------------------------------------------------------------------
+
+
+@pytest.mark.parametrize("params", [{"method": "fhs"}, {"method": "fhs", "bootstrap": 20}])
+def test_fhs_constant_zero_returns_falls_back_to_historical_with_warning(params):
+    """A constant (zero) return series has zero filtered variance: no crash, unfiltered VaR/ES, warning."""
+    R = np.zeros((400, 2))
+    out = VarModel().run(_dataset(R), params, 1)
+    assert check_output(catalog.Q1_VAR, out) == []
+    assert out.metrics["var"].value == 0.0 and out.metrics["es"].value == 0.0
+    assert any("zero" in w and "historical" in w for w in out.warnings)
+    fb = next(s for s in out.traces[0].steps if s.id == "fhs_fallback")
+    assert "VaR = " in fb.substitution
+    assert not any(s.id == "standardized_residuals" for s in out.traces[0].steps)
+    assert all(math.isfinite(m.value) for m in out.metrics.values())
+
+
+def test_fhs_constant_nonzero_returns_is_finite_and_conforms():
+    out = VarModel().run(_dataset(np.full((300, 1), 0.001)), {"method": "fhs", "bootstrap": 0}, 1)
+    assert check_output(catalog.Q1_VAR, out) == []
+    assert math.isfinite(out.metrics["var"].value)
+
+
+def test_backtest_fhs_zero_variance_windows_are_noted():
+    out = VarModel().run(_dataset(np.zeros((400, 1))), {"method": "fhs", "bootstrap": 0}, 1)
+    assert any("zero filtered variance" in w for w in out.warnings)
+    assert check_output(catalog.Q1_VAR, out) == []
+
+
+def test_duplicate_tickers_are_netted_with_warning_and_result_unchanged():
+    """The MarketDataset validator rejects duplicate tickers, so build the object without validation.
+
+    Netting (summed market value) must not change the result; the output must say that it happened.
+    """
+    R = np.random.default_rng(4).standard_normal((300, 2)) * 0.01
+    clean = _dataset(R, tickers=["A", "B"], qty=[100.0, 40.0])
+    dup = clean.model_copy(update={"positions": [
+        MarketPosition(ticker="A", quantity=100.0, price=10.0),
+        MarketPosition(ticker="B", quantity=40.0, price=10.0),
+        MarketPosition(ticker="A", quantity=-30.0, price=10.0),  # nets A to 70 units
+    ]})
+    params = {"method": "normal", "bootstrap": 0, "backtest": False}
+    out_dup = VarModel().run(dup, params, 1)
+    out_ref = VarModel().run(
+        _dataset(R, tickers=["A", "B"], qty=[70.0, 40.0]), params, 1)
+    assert out_dup.metrics["var"].value == pytest.approx(out_ref.metrics["var"].value)
+    assert out_dup.metrics["es"].value == pytest.approx(out_ref.metrics["es"].value)
+    assert any("Duplicate position tickers" in w and "A" in w for w in out_dup.warnings)
+    assert any(f.check == "duplicate_tickers" for f in out_dup.findings)
+    assert not any(f.check == "duplicate_tickers" for f in out_ref.findings)
+    assert check_output(catalog.Q1_VAR, out_dup) == []

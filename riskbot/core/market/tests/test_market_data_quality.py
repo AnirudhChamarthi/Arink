@@ -12,13 +12,13 @@ from riskbot.core.market import sample_dataset
 from riskbot.core.market.data_quality import DataQualityModel, longest_zero_run, outlier_mask
 
 
-def _ds(series: dict[str, list], cash=True):
+def _ds(series: dict[str, list], cash=True, missing=None):
     n = len(next(iter(series.values())))
     dates = [dt.date(2022, 1, 3) + dt.timedelta(days=i) for i in range(n)]
     pos = [MarketPosition(ticker=t, quantity=10, price=5.0) for t in series]
     if cash:
         pos.append(MarketPosition(ticker="CASH", asset_class="cash", quantity=100, price=1.0))
-    return MarketDataset(name="dq", as_of=dates[-1], synthetic=True, positions=pos, dates=dates, returns=series)
+    return MarketDataset(name="dq", as_of=dates[-1], synthetic=True, positions=pos, dates=dates, returns=series, missing=missing or {})
 
 
 def _clean(n=400, k=3, seed=0):
@@ -36,12 +36,12 @@ def test_clean_dataset_is_good():
 
 def test_detects_injected_missing_stale_and_outliers():
     s = _clean()
-    s["S0"][10] = None
-    s["S0"][20] = None
+    s["S0"][10] = 0.0
+    s["S0"][20] = 0.0
     s["S1"][100:106] = [0.0] * 6
     s["S2"][50] = 0.25  # ~25 sigma
     s["S2"][51] = -0.30
-    out = DataQualityModel().run(_ds(s), {"stale_days": 5}, 0)
+    out = DataQualityModel().run(_ds(s, missing={"S0": [10, 20]}), {"stale_days": 5}, 0)
     assert check_output(catalog.Q1_DATA_QUALITY, out) == []
     m = {k: v.value for k, v in out.metrics.items()}
     assert m["missing_share"] == pytest.approx(2 / 1200)
@@ -63,8 +63,8 @@ def test_stale_threshold_parameter():
 def test_poor_when_missing_share_above_five_percent():
     s = _clean(k=2)
     for i in range(0, 400, 9):  # 45 of 800 values = 5.6%
-        s["S0"][i] = None
-    out = DataQualityModel().run(_ds(s), {}, 0)
+        s["S0"][i] = 0.0
+    out = DataQualityModel().run(_ds(s, missing={"S0": list(range(0, 400, 9))}), {}, 0)
     assert out.metrics["missing_share"].value > 0.05
     assert out.labels["quality"] == "poor"
 

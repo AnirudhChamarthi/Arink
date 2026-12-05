@@ -145,3 +145,9 @@ def test_fire_sale_near_tangency_uses_bisection_and_still_solves():
     need = 1000.0 * math.exp(-1.0) * (1 - 1e-9)  # lambda = 1, root at s ≈ 1 where g'(s*) ≈ 1
     fs = ins.solve_fire_sale(need, 1000.0, 1.0, max_iter=50)
     assert fs.proceeds == pytest.approx(need, rel=1e-6)
+
+
+def test_exact_value_change_matches_full_price_and_no_gain_for_60y():
+    ex = ins.exact_value_change(1.0, 60.0, 0.03, 0.03, 0.05)
+    assert ex == pytest.approx(ins.bond_price(60.0, 0.03, 0.08) / ins.bond_price(60.0, 0.03, 0.03) - 1)
+    assert ex < 0

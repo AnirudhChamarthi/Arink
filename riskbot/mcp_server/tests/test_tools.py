@@ -2,7 +2,10 @@
 
 from __future__ import annotations
 
+import asyncio
 import re
+
+import pytest
 
 from riskbot.contract import catalog
 from riskbot.contract.fakes import fake_dataset
@@ -249,3 +252,39 @@ def test_unexpected_exception_is_internal_without_traceback(server, service):
     text = error_text(call(server, "list_models"))
     assert text.startswith("internal: ")
     assert "secret" not in text and "Traceback" not in text
+
+
+# ------------------------------------------------------------------------ non-finite values and seeds
+
+
+def _nan_return_dataset(question: QuestionId = Q1) -> dict:
+    ds = _dataset_json(question)
+    ticker = next(t for t, series in ds["returns"].items() if any(v is not None for v in series))
+    ds["returns"][ticker][2] = float("nan")
+    return ds
+
+
+def test_negative_seed_is_validation_failed_for_calculate_and_start_run(server, service):
+    text = error_text(call(server, "calculate", {"model_id": "q1.var", "dataset": _dataset_json(Q1), "seed": -1}))
+    assert text.startswith("validation_failed: ") and "seed" in text
+    text = error_text(call(server, "start_run", {"question": "q1_market", "dataset": _dataset_json(Q1), "seed": -1}))
+    assert text.startswith("validation_failed: ") and "seed" in text
+    assert not [c for c in service.calls if c[0] in ("calc", "start_run")]  # rejected before the service
+
+
+def test_nan_return_is_rejected_by_the_server_not_crashed(server, service):
+    """Dispatch with a real NaN (what a Python-side caller passes). The SDK's argument validation rejects it
+    before the tool body runs, so it is an error result (no internal crash text, no service call)."""
+    from mcp.server.mcpserver.exceptions import ToolError
+
+    for tool, args in [
+        ("calculate", {"model_id": "q1.var", "dataset": _nan_return_dataset()}),
+        ("validate_dataset", {"dataset": _nan_return_dataset()}),
+        ("start_run", {"question": "q1_market", "dataset": _nan_return_dataset()}),
+    ]:
+        with pytest.raises(ToolError) as info:
+            asyncio.run(server.call_tool(tool, args))
+        message = str(info.value)
+        assert "finite" in message and "returns" in message
+        assert "internal" not in message and "Traceback" not in message
+    assert not service.calls

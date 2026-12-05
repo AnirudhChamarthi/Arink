@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import datetime as dt
+import json
 import logging
 
 import pytest
@@ -178,11 +179,11 @@ def test_too_long_history_is_413(client: TestClient) -> None:
 
 def test_too_many_holdings_and_balance_sheet_items_are_413(client: TestClient) -> None:
     climate = client.get("/v2/samples/q3_transition").json()
-    climate["holdings"] = climate["holdings"][:1] * (catalog.LIMITS["max_holdings"] + 1)
+    climate["holdings"] = [dict(climate["holdings"][0], issuer=f"I{i}") for i in range(catalog.LIMITS["max_holdings"] + 1)]
     assert_error(client.post("/v2/datasets/validate", json=climate), 413, "limit_exceeded")
 
     bank = client.get("/v2/samples/q2_balance_sheet").json()
-    bank["assets"] = bank["assets"][:1] * catalog.LIMITS["max_balance_sheet_items"]
+    bank["assets"] = [dict(bank["assets"][0], id=f"a{i}") for i in range(catalog.LIMITS["max_balance_sheet_items"])]
     err = assert_error(client.post("/v2/datasets/validate", json=bank), 413, "limit_exceeded")
     assert err.details["limit"] == "max_balance_sheet_items"
 
@@ -222,3 +223,59 @@ def test_unexpected_exception_is_500_without_leak(caplog: pytest.LogCaptureFixtu
 def test_base_riskbot_error_is_500_internal() -> None:
     client = TestClient(create_app(_Exploding()), raise_server_exceptions=False)
     assert_error(client.get("/v2/runs"), 500, "internal")
+
+
+# --------------------------------------------------------------------------------------------
+# Non-finite numbers and negative seeds: always 422 validation_failed, never 500 (contract 2.1.0)
+# --------------------------------------------------------------------------------------------
+
+
+def _post_nan_json(client: TestClient, path: str, body: object):  # type: ignore[no-untyped-def]
+    """POST with the NaN literal (what a Python client with the default json.dumps sends)."""
+    return client.post(path, content=json.dumps(body, allow_nan=True), headers={"content-type": "application/json"})
+
+
+def _market_sample_with_nan_return(client: TestClient) -> dict:
+    ds = client.get("/v2/samples/q1_market").json()
+    ticker = next(t for t, series in ds["returns"].items() if any(v is not None for v in series))
+    ds["returns"][ticker][3] = float("nan")  # serialised as the literal NaN by json.dumps
+    return ds
+
+
+@pytest.mark.parametrize("path, make_body", [
+    ("/v2/calc", lambda ds: {"model_id": "q1.var", "dataset": ds}),
+    ("/v2/runs", lambda ds: {"question": "q1_market", "dataset": ds}),
+    ("/v2/datasets/validate", lambda ds: ds),
+])
+def test_nan_return_is_422_not_500(client: TestClient, path: str, make_body) -> None:  # type: ignore[no-untyped-def]
+    ds = _market_sample_with_nan_return(client)
+    r = _post_nan_json(client, path, make_body(ds))
+    body = assert_error(r, 422, "validation_failed")
+    assert "finite" in body.message
+    assert "returns" in body.message
+    assert "Traceback" not in r.text and "internal" not in r.text
+
+
+@pytest.mark.parametrize("path, make_body", [
+    ("/v2/calc", lambda ds: {"model_id": "q1.var", "dataset": ds, "seed": -1}),
+    ("/v2/runs", lambda ds: {"question": "q1_market", "dataset": ds, "seed": -1}),
+])
+def test_negative_seed_is_422_not_500(client: TestClient, path: str, make_body) -> None:  # type: ignore[no-untyped-def]
+    ds = client.get("/v2/samples/q1_market").json()
+    body = assert_error(client.post(path, json=make_body(ds)), 422, "validation_failed")
+    assert "seed" in body.message and "greater than or equal to 0" in body.message
+
+
+def test_nan_parameter_is_422(client: TestClient) -> None:
+    ds = client.get("/v2/samples/q1_market").json()
+    body = assert_error(_post_nan_json(client, "/v2/calc", {"model_id": "q1.var", "dataset": ds,
+                                                             "params": {"confidence": float("nan")}}),
+                        422, "validation_failed")
+    assert "confidence" in body.message
+
+
+def test_nan_and_negative_seed_errors_do_not_echo_input(client: TestClient) -> None:
+    ds = _market_sample_with_nan_return(client)
+    r = _post_nan_json(client, "/v2/calc", {"model_id": "q1.var", "dataset": ds, "seed": -123456789})
+    assert r.status_code == 422
+    assert "-123456789" not in r.text  # input values are not echoed back

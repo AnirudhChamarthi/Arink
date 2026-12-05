@@ -75,16 +75,18 @@ def sample_dataset(seed: int = 0) -> MarketDataset:
     mult[STRESS_START:STRESS_START + STRESS_LEN] = STRESS_MULT
     eps_m, h = _common_vol(rng, N_DAYS)
     positions: list[MarketPosition] = []
-    returns: dict[str, list[float | None]] = {}
+    returns: dict[str, list[float]] = {}
+    missing: dict[str, list[int]] = {}
     for ticker, sector, mv, price, vol, s in _BOOK:
         eps_i = rng.standard_t(T_DOF, size=N_DAYS) / math.sqrt(T_DOF / (T_DOF - 2.0))
         drift = 0.0002 * (1.0 if mv > 0 else 0.5)
         r = drift + vol * mult * h * (s * eps_m + math.sqrt(1.0 - s * s) * eps_i)
         r = np.maximum(r, -0.95)
-        series: list[float | None] = [round(float(v), 8) for v in r]
+        series: list[float] = [round(float(v), 8) for v in r]
         if ticker == MISSING_TICKER:
             for i in MISSING_DAYS:
-                series[i] = None
+                series[i] = 0.0  # placeholder; the gap is declared in `missing`
+            missing[ticker] = list(MISSING_DAYS)
         if ticker == STALE_TICKER:
             for i in range(STALE_START, STALE_START + STALE_LEN):
                 series[i] = 0.0
@@ -100,4 +102,5 @@ def sample_dataset(seed: int = 0) -> MarketDataset:
         positions=positions,
         dates=dates,
         returns=returns,
+        missing=missing,
     )

@@ -31,7 +31,7 @@ from riskbot.contract.types import (
     Unit,
 )
 
-from .formatting import format_difference, format_value, md_cell
+from .formatting import format_difference, format_value, md_cell, md_code, md_text
 from .verifier import TraceNumberVerifier, extract_numbers
 
 _SYNTHETIC = ("The dataset is synthetic sample data: the figures illustrate the method and describe no real "
@@ -118,12 +118,12 @@ class MarkdownReporter:
         for be in comp.break_evens:
             plain = not extract_numbers(be.description)  # descriptions may quote numeric parameters
             if be.found and be.value is not None:
-                ctx = f" ({be.description.rstrip('.')})" if plain else ""
-                out.append(f"Reverse stress: `{be.name}` is {format_value(be.value, be.unit)}{ctx}.")
+                ctx = f" ({md_text(be.description.rstrip('.'))})" if plain else ""
+                out.append(f"Reverse stress: {md_code(be.name)} is {format_value(be.value, be.unit)}{ctx}.")
             else:
-                ctx = f": {be.description.rstrip('.')}" if plain else " within the search range"
-                out.append(f"Reverse stress, `{be.name}`{ctx}." if plain
-                           else f"Reverse stress: no breach found for `{be.name}`{ctx}.")
+                ctx = f": {md_text(be.description.rstrip('.'))}" if plain else " within the search range"
+                out.append(f"Reverse stress, {md_code(be.name)}{ctx}." if plain
+                           else f"Reverse stress: no breach found for {md_code(be.name)}{ctx}.")
 
         out.append(f"Qualitative assessment (judgment, not calculation): overall residual rating "
                    f"{result.assessment.overall.value}.")
@@ -140,7 +140,7 @@ class MarkdownReporter:
     def markdown(self, result: RunResult, signoff: SignOff | None, headline: list[str]) -> str:
         run, comp, a = result.run, result.comparison, result.assessment
         q = catalog.QUESTIONS.get(run.question)
-        L: list[str] = [f"# {q.title if q else run.question.value}", ""]
+        L: list[str] = [f"# {md_text(q.title if q else run.question.value)}", ""]
 
         L += ["## Run", "", "| Field | Value |", "|---|---|"]
         for k, v in [("Run id", run.run_id), ("Question", run.question.value), ("Status", run.status.value),
@@ -162,7 +162,7 @@ class MarkdownReporter:
         if comp.metric_ranges:
             L += ["| Metric | Unit | Min | Median | Max | n |", "|---|---|---:|---:|---:|---:|"]
             for k, r in comp.metric_ranges.items():
-                L.append(f"| `{k}` | {r.unit.value} | {format_value(r.min, r.unit)} | {format_value(r.median, r.unit)}"
+                L.append(f"| {md_code(k)} | {r.unit.value} | {format_value(r.min, r.unit)} | {format_value(r.median, r.unit)}"
                          f" | {format_value(r.max, r.unit)} | {r.n} |")
         else:
             L.append("No successful grid variations.")
@@ -174,7 +174,7 @@ class MarkdownReporter:
         if comp.method_spread:
             L += [f"Ratio of the highest to the lowest per-method median across `{mp}` (positive values only).", "",
                   "| Metric | Max / min |", "|---|---:|"]
-            L += [f"| `{k}` | {v:.2f}x |" for k, v in comp.method_spread.items()]
+            L += [f"| {md_code(k)} | {v:.2f}x |" for k, v in comp.method_spread.items()]
         else:
             L.append("Not applicable (no method parameter varied, or fewer than two positive method medians).")
         L.append("")
@@ -186,7 +186,7 @@ class MarkdownReporter:
             for s in comp.sensitivity:
                 unit = comp.metric_ranges[s.metric].unit if s.metric in comp.metric_ranges else Unit.RATIO
                 meds = "; ".join(f"{v}: {format_value(x, unit)}" for v, x in s.medians.items())
-                L.append(f"| `{s.dimension}` | `{s.metric}` | {md_cell(meds)} | {format_difference(s.effect, unit)} |")
+                L.append(f"| {md_code(s.dimension)} | {md_code(s.metric)} | {md_cell(meds)} | {format_difference(s.effect, unit)} |")
         else:
             L.append("No sensitivity rows.")
         L.append("")
@@ -195,7 +195,7 @@ class MarkdownReporter:
         if comp.flips:
             L += ["| Label | Dimension | From | To | Outcome | Context |", "|---|---|---|---|---|---|"]
             for fl in comp.flips:
-                L.append(f"| `{fl.label}` | `{fl.dimension}` | {md_cell(fl.from_value)} | {md_cell(fl.to_value)} | "
+                L.append(f"| {md_code(fl.label)} | {md_code(fl.dimension)} | {md_cell(fl.from_value)} | {md_cell(fl.to_value)} | "
                          f"{fl.outcome_from} -> {fl.outcome_to} | {md_cell(fl.description)} |")
         else:
             L.append("No conclusion flips: changing one dimension at a time never changed the pass/fail outcome."
@@ -207,8 +207,8 @@ class MarkdownReporter:
             L += ["| Break-even | Found | Value | Trace | Description |", "|---|---|---:|---|---|"]
             for be in comp.break_evens:
                 val = format_value(be.value, be.unit) if be.value is not None else "-"
-                L.append(f"| `{be.name}` | {'yes' if be.found else 'no'} | {val} | "
-                         f"{'`' + be.trace_id + '`' if be.trace_id else '-'} | {md_cell(be.description)} |")
+                L.append(f"| {md_code(be.name)} | {'yes' if be.found else 'no'} | {val} | "
+                         f"{md_code(be.trace_id) if be.trace_id else '-'} | {md_cell(be.description)} |")
         else:
             L.append("None in this plan.")
         L.append("")
@@ -217,7 +217,7 @@ class MarkdownReporter:
         if comp.label_counts:
             L += ["| Label | Counts |", "|---|---|"]
             for label, counts in comp.label_counts.items():
-                L.append(f"| `{label}` | {md_cell(', '.join(f'{v}: {c}' for v, c in counts.items()))} |")
+                L.append(f"| {md_code(label)} | {md_cell(', '.join(f'{v}: {c}' for v, c in counts.items()))} |")
         else:
             L.append("No labels.")
         L.append("")
@@ -225,12 +225,12 @@ class MarkdownReporter:
         L += ["## Qualitative assessment (Judgment)", "",
               "> **Judgment, not calculation.** Ratings below are qualitative, derived with the shared rating "
               "rules and reviewable by an analyst.", "",
-              f"Overall residual rating: **{a.overall.value}**", "", f"Method: {a.method_note}", "",
+              f"Overall residual rating: **{a.overall.value}**", "", f"Method: {md_text(a.method_note)}", "",
               "| Factor | Likelihood | Impact | Control | Inherent | Residual | Source | Rationale | Evidence |",
               "|---|---:|---:|---|---|---|---|---|---|"]
         for f in a.factors:
             ev = "; ".join(f"{e.kind}:{e.ref}" for e in f.evidence) or "-"
-            L.append(f"| {md_cell(f.name)} (`{f.factor_id}`) | {f.likelihood} | {f.impact} | {f.control.value} | "
+            L.append(f"| {md_cell(f.name)} ({md_code(f.factor_id)}) | {f.likelihood} | {f.impact} | {f.control.value} | "
                      f"{f.inherent.value} | {f.residual.value} | {f.source.value} | {md_cell(f.rationale)} | "
                      f"{md_cell(ev)} |")
         L.append("")
@@ -239,7 +239,7 @@ class MarkdownReporter:
         if a.overrides:
             L += ["| Factor | Field | Old | New | Reason | By | At (UTC) |", "|---|---|---|---|---|---|---|"]
             for o in a.overrides:
-                L.append(f"| `{o.factor_id}` | {o.field} | {md_cell(o.old)} | {md_cell(o.new)} | {md_cell(o.reason)} "
+                L.append(f"| {md_code(o.factor_id)} | {md_cell(o.field)} | {md_cell(o.old)} | {md_cell(o.new)} | {md_cell(o.reason)} "
                          f"| {md_cell(o.by)} | {o.at.isoformat()} |")
         else:
             L.append("No analyst overrides.")
@@ -247,8 +247,8 @@ class MarkdownReporter:
 
         L += ["## Sign-off", ""]
         if signoff:
-            L += [f"- Decision: **{signoff.decision.value}**", f"- Reviewer: {signoff.reviewer}",
-                  f"- At (UTC): {signoff.at.isoformat()}", f"- Comment: {signoff.comment or '-'}"]
+            L += [f"- Decision: **{signoff.decision.value}**", f"- Reviewer: {md_text(signoff.reviewer)}",
+                  f"- At (UTC): {signoff.at.isoformat()}", f"- Comment: {md_text(signoff.comment) if signoff.comment else '-'}"]
         else:
             L.append("Not signed off yet.")
         L.append("")
@@ -257,7 +257,7 @@ class MarkdownReporter:
         for v in result.variations:
             params = ", ".join(f"{k}={val}" for k, val in v.spec.params.items())
             status = "ok" if v.output is not None and not v.error else f"error: {v.error}"
-            L.append(f"| `{v.spec.variation_id}` | {v.spec.role} | `{v.spec.model_id}` | {md_cell(params)} | "
+            L.append(f"| {md_code(v.spec.variation_id)} | {md_cell(v.spec.role)} | {md_code(v.spec.model_id)} | {md_code(params)} | "
                      f"{md_cell(status)} |")
         L.append("")
         return "\n".join(L)

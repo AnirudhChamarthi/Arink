@@ -34,6 +34,7 @@ def run_service(
     samples: dict[QuestionId, Callable[[], Dataset]],
     drafter: ports.RationaleDrafter | None = None,
     checkpoint_path: str = ":memory:",
+    max_workers: int = 4,
 ) -> OrchestratedRunService:
     """Build the ``RunService``. ``drafter=None`` disables the LLM path; ``checkpoint_path`` is the SQLite
     file for LangGraph checkpoints (``":memory:"`` for a single process; a file lets another instance that
@@ -41,7 +42,7 @@ def run_service(
     return OrchestratedRunService(
         registry=registry, planner=planner, executor=executor, comparator=comparator, verifier=verifier,
         store=store, reporter=reporter, assessor=assessor, samples=samples, drafter=drafter,
-        checkpoint_path=checkpoint_path,
+        checkpoint_path=checkpoint_path, max_workers=max_workers,
     )
 
 

@@ -121,9 +121,9 @@ def test_same_request_gives_identical_numbers(service):
 def test_rest_api_end_to_end(service):
     from fastapi.testclient import TestClient
 
-    from riskbot.api import create_app
+    from riskbot.api import ApiSettings, create_app
 
-    client = TestClient(create_app(service))
+    client = TestClient(create_app(service, settings=ApiSettings(auth_enabled=False)))
     assert client.get("/v2/health").json()["status"] == "ok"
     ds = client.get("/v2/samples/q3_transition").json()
     r = client.post("/v2/runs", json={"question": "q3_transition", "dataset": ds})

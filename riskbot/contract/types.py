@@ -16,11 +16,27 @@ import datetime as dt
 from enum import Enum
 from typing import Annotated, Any, Literal, Union
 
-from pydantic import BaseModel, ConfigDict, Field, model_validator
+from pydantic import BaseModel, ConfigDict, Field, StringConstraints, field_validator, model_validator
 
 
 class _Model(BaseModel):
-    model_config = ConfigDict(extra="forbid")
+    # Unknown fields and non-finite numbers (NaN, +/-inf) are rejected everywhere (contract 2.1.0).
+    model_config = ConfigDict(extra="forbid", allow_inf_nan=False)
+
+
+# Bounded strings: identifiers, names and free text (contract 2.1.0). Free text supplied by users is untrusted:
+# renderers must escape it, and it never carries instructions.
+Ident = Annotated[str, StringConstraints(min_length=1, max_length=64)]
+Name = Annotated[str, StringConstraints(max_length=200)]
+Text = Annotated[str, StringConstraints(max_length=4000)]
+MAX_SEED = 2**63 - 1
+
+
+def _unique(values: list[str], what: str) -> None:
+    seen: set[str] = set()
+    dupes = sorted({v for v in values if v in seen or seen.add(v)})
+    if dupes:
+        raise ValueError(f"duplicate {what}: {dupes}")
 
 
 # --------------------------------------------------------------------------------------------
@@ -110,55 +126,94 @@ class DataQualityFinding(_Model):
 
 
 class MarketPosition(_Model):
-    ticker: str
+    ticker: Ident
     asset_class: Literal["equity", "fixed_income", "commodity", "cash", "other"] = "equity"
-    sector: str | None = None
+    sector: Name | None = None
     quantity: float = Field(description="Signed: negative is short.")
     price: float = Field(gt=0)
-    currency: str = "USD"
+    currency: Ident = "USD"
 
 
 class MarketDataset(_Model):
     kind: Literal["market"] = "market"
-    name: str
-    base_currency: str = "USD"
+    name: Name
+    base_currency: Ident = "USD"
     as_of: dt.date
     synthetic: bool = Field(description="True if generated; shown as a banner in every UI.")
     positions: list[MarketPosition] = Field(min_length=1)
     dates: list[dt.date] = Field(description="Ascending trading dates of the return history.")
-    returns: dict[str, list[float | None]] = Field(
-        description="Daily simple returns per ticker, aligned with `dates`; None marks a missing value."
+    returns: dict[str, list[float]] = Field(
+        description="Daily simple returns per ticker, aligned with `dates`. Null/None entries are rejected "
+        "(contract 2.2.0): a client that serialises NaN as null must not pass it off as data. "
+        "Every value must be >= -1 (a simple return cannot lose more than 100%)."
     )
+
+    missing: dict[str, list[int]] = Field(
+        default_factory=dict,
+        description="Explicit mask of unobserved returns: ticker -> indices into `dates`. The value stored in "
+        "`returns` at a masked index is a placeholder (use 0.0) and must be ignored; q1.data_quality reports "
+        "masked entries and the VaR models drop those dates. This is the only way to express a missing value.",
+    )
+
+    def returns_with_gaps(self, ticker: str) -> list[float | None]:
+        """Return the series with masked indices replaced by None (for consumers that handle gaps)."""
+        gaps = set(self.missing.get(ticker, ()))
+        return [None if i in gaps else v for i, v in enumerate(self.returns[ticker])]
+
+    @field_validator("returns", mode="before")
+    @classmethod
+    def _no_nulls(cls, v: Any) -> Any:
+        if isinstance(v, dict):
+            for t, series in v.items():
+                if isinstance(series, (list, tuple)):
+                    idx = [i for i, x in enumerate(series) if x is None]
+                    if idx:
+                        raise ValueError(
+                            f"returns[{t!r}] has {len(idx)} null value(s) (first at index {idx[0]}); "
+                            "missing returns are not allowed, drop the date or supply a value"
+                        )
+        return v
 
     @model_validator(mode="after")
     def _aligned(self) -> MarketDataset:
         n = len(self.dates)
         if any(b <= a for a, b in zip(self.dates, self.dates[1:])):
             raise ValueError("dates must be strictly ascending")
+        _unique([p.ticker for p in self.positions], "position tickers")
         for t, series in self.returns.items():
+            if not 1 <= len(t) <= 64:
+                raise ValueError("return series keys must be 1-64 characters")
             if len(series) != n:
                 raise ValueError(f"returns[{t!r}] has {len(series)} values for {n} dates")
-        missing = {p.ticker for p in self.positions if p.asset_class != "cash"} - set(self.returns)
-        if missing:
-            raise ValueError(f"no return history for non-cash positions: {sorted(missing)}")
+            below = sum(1 for v in series if v < -1.0)
+            if below:
+                raise ValueError(f"returns[{t!r}] has {below} value(s) below -100%, which is impossible for a simple return")
+        for t, idx in self.missing.items():
+            if t not in self.returns:
+                raise ValueError(f"missing mask refers to unknown return series {t!r}")
+            if len(set(idx)) != len(idx) or any(not 0 <= i < n for i in idx):
+                raise ValueError(f"missing[{t!r}] must hold unique indices within 0..{n - 1}")
+        absent = {p.ticker for p in self.positions if p.asset_class != "cash"} - set(self.returns)
+        if absent:
+            raise ValueError(f"no return history for non-cash positions: {sorted(absent)}")
         return self
 
 
 class BsAsset(_Model):
-    id: str
+    id: Ident
     kind: Literal["cash", "hqla_securities", "afs_securities", "htm_securities", "loans", "other"]
     book_value: float = Field(ge=0)
     market_value: float = Field(ge=0)
     coupon_rate: float = Field(description="Annual, as a fraction.")
-    maturity_years: float = Field(ge=0)
-    repricing_years: float = Field(ge=0, description="Time to next rate reset; equals maturity for fixed rate.")
+    maturity_years: float = Field(ge=0, le=100)
+    repricing_years: float = Field(ge=0, le=100, description="Time to next rate reset; equals maturity for fixed rate.")
     modified_duration: float | None = Field(default=None, description="If None, derived from coupon and maturity.")
     convexity: float | None = None
     hqla_level: Literal["1", "2a", "2b"] | None = None
 
 
 class LoanPool(_Model):
-    segment: str
+    segment: Ident
     ead: float = Field(ge=0, description="Exposure at default (currency).")
     pd: float = Field(gt=0, lt=1, description="Through-the-cycle 1-year probability of default.")
     lgd: float = Field(ge=0, le=1)
@@ -166,7 +221,7 @@ class LoanPool(_Model):
 
 
 class DepositSegment(_Model):
-    segment: str
+    segment: Ident
     balance: float = Field(ge=0)
     insured_share: float = Field(ge=0, le=1)
     rate_beta: float = Field(ge=0, le=1, description="Share of a policy-rate change passed to depositors.")
@@ -176,25 +231,25 @@ class DepositSegment(_Model):
 
 
 class WholesaleFunding(_Model):
-    id: str
+    id: Ident
     amount: float = Field(ge=0)
-    maturity_days: int = Field(ge=0)
+    maturity_days: int = Field(ge=0, le=36500)
     rate: float
 
 
 class SwapHedge(_Model):
-    id: str
+    id: Ident
     notional: float = Field(ge=0)
     fixed_rate: float
-    maturity_years: float = Field(gt=0)
+    maturity_years: float = Field(gt=0, le=100)
     pay_fixed: bool = True
 
 
 class BankBalanceSheet(_Model):
     kind: Literal["balance_sheet"] = "balance_sheet"
-    name: str
+    name: Name
     as_of: dt.date
-    currency: str = "USD"
+    currency: Ident = "USD"
     synthetic: bool
     assets: list[BsAsset] = Field(min_length=1)
     loan_pools: list[LoanPool] = Field(description="Credit view of the loan book; EAD should reconcile to loans.")
@@ -204,15 +259,24 @@ class BankBalanceSheet(_Model):
     cet1_capital: float = Field(gt=0)
     risk_weighted_assets: float = Field(gt=0)
     policy_rate: float = Field(description="Current short rate (annual fraction).")
-    governance: dict[str, float | int | str | bool] = Field(
+    governance: dict[Ident, float | int | Name | bool] = Field(
         default_factory=dict,
         description="Qualitative evidence, e.g. {'cro_vacancy_months': 8, 'hedges_reduced_last_year': True}.",
     )
 
+    @model_validator(mode="after")
+    def _unique_ids(self) -> BankBalanceSheet:
+        _unique([a.id for a in self.assets], "asset ids")
+        _unique([p.segment for p in self.loan_pools], "loan pool segments")
+        _unique([d.segment for d in self.deposits], "deposit segments")
+        _unique([w.id for w in self.wholesale_funding], "wholesale funding ids")
+        _unique([h.id for h in self.hedges], "hedge ids")
+        return self
+
 
 class ClimateHolding(_Model):
-    issuer: str
-    sector: str
+    issuer: Name
+    sector: Name
     market_value: float = Field(description="Signed; shorts excluded from financed emissions.")
     evic: float = Field(gt=0, description="Enterprise value including cash.")
     revenue: float = Field(gt=0)
@@ -221,18 +285,32 @@ class ClimateHolding(_Model):
     scope2: float | None = Field(default=None, ge=0)
     scope3: float | None = Field(default=None, ge=0)
     data_quality: int | None = Field(default=None, ge=1, le=5, description="1 reported+verified ... 5 sector estimate.")
-    emissions_year: int | None = None
-    controversy_flags: list[str] = []
-    exclusion_flags: list[str] = []
+    emissions_year: int | None = Field(default=None, ge=1900, le=2100)
+    controversy_flags: list[Name] = []
+    exclusion_flags: list[Name] = []
+
+    @model_validator(mode="after")
+    def _attribution_at_most_one(self) -> ClimateHolding:
+        if abs(self.market_value) > self.evic:
+            raise ValueError(f"{self.issuer}: |market_value| exceeds EVIC (attribution factor > 1 is impossible)")
+        return self
 
 
 class ClimatePortfolio(_Model):
     kind: Literal["climate"] = "climate"
-    name: str
+    name: Name
     as_of: dt.date
-    currency: str = "USD"
+    currency: Ident = "USD"
     synthetic: bool
     holdings: list[ClimateHolding] = Field(min_length=1)
+
+    @model_validator(mode="after")
+    def _checks(self) -> ClimatePortfolio:
+        _unique([h.issuer for h in self.holdings], "issuers")
+        late = [h.issuer for h in self.holdings if h.emissions_year is not None and h.emissions_year > self.as_of.year]
+        if late:
+            raise ValueError(f"emissions_year after the as_of year for: {late}")
+        return self
 
 
 Dataset = Annotated[Union[MarketDataset, BankBalanceSheet, ClimatePortfolio], Field(discriminator="kind")]
@@ -461,7 +539,7 @@ class RunRequest(_Model):
     question: QuestionId
     dataset: Dataset
     plan: QuestionPlan | None = Field(default=None, description="None: use the question's default plan.")
-    seed: int = 20261123
+    seed: int = Field(default=20261123, ge=0, le=MAX_SEED)
     use_llm: bool = Field(default=False, description="Allow an LLM to draft rubric rationales (verified).")
 
 
@@ -506,14 +584,14 @@ class FactorEdit(_Model):
     likelihood: int | None = Field(default=None, ge=1, le=5)
     impact: int | None = Field(default=None, ge=1, le=5)
     control: ControlStrength | None = None
-    rationale: str | None = None
-    reason: str = Field(min_length=1)
+    rationale: Text | None = None
+    reason: Annotated[str, StringConstraints(min_length=1, max_length=4000)]
 
 
 class ReviewSubmission(_Model):
     decision: ReviewDecision
-    reviewer: str = Field(min_length=1)
-    comment: str = ""
+    reviewer: Annotated[str, StringConstraints(min_length=1, max_length=200)]
+    comment: Text = ""
     factor_edits: list[FactorEdit] = []
 
 
@@ -545,7 +623,7 @@ class CalcRequest(_Model):
     model_id: str
     dataset: Dataset
     params: dict[str, Any] = {}
-    seed: int = 20261123
+    seed: int = Field(default=20261123, ge=0, le=MAX_SEED)
 
 
 class QuestionInfo(_Model):

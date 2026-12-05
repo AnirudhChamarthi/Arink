@@ -58,6 +58,7 @@
         "rationale": {
           "anyOf": [
             {
+              "maxLength": 4000,
               "type": "string"
             },
             {
@@ -68,6 +69,7 @@
           "title": "Rationale"
         },
         "reason": {
+          "maxLength": 4000,
           "minLength": 1,
           "title": "Reason",
           "type": "string"
@@ -93,6 +95,7 @@
   "properties": {
     "comment": {
       "default": "",
+      "maxLength": 4000,
       "title": "Comment",
       "type": "string"
     },
@@ -108,6 +111,7 @@
       "type": "array"
     },
     "reviewer": {
+      "maxLength": 200,
       "minLength": 1,
       "title": "Reviewer",
       "type": "string"

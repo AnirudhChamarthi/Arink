@@ -97,7 +97,7 @@ class DataQualityModel:
         total_missing = stale_series = outliers = 0
         short = 0
         for t in held:
-            x = np.array([np.nan if v is None else float(v) for v in ds.returns[t]], dtype=float)
+            x = np.array([np.nan if v is None else float(v) for v in ds.returns_with_gaps(t)], dtype=float)
             miss = int(np.isnan(x).sum())
             run = longest_zero_run(x)
             is_stale = run >= stale_days

@@ -187,3 +187,23 @@ def test_audit_log_ordering(svc):
     assert log[0].detail["status"] == "pending"
     assert all(a.at <= b.at for a, b in zip(log, log[1:]))
     assert all(e.at.tzinfo is not None and e.run_id == rec.run_id for e in log)
+
+
+def test_background_runs_are_bounded_by_worker_pool():
+    import threading
+    from riskbot.orchestration.graph import GraphDeps
+    from riskbot.orchestration.tests.helpers import make_service, poll
+
+    workers, n_runs = 2, 12
+    svc = make_service(max_workers=workers)
+    before = threading.active_count()
+    recs = [svc.start_run(_request(QuestionId.Q1, seed=i), wait=False) for i in range(n_runs)]
+    peak = threading.active_count()
+    finals = [poll(svc, r.run_id) for r in recs]
+    peak = max(peak, threading.active_count())
+    assert all(f.status == RunStatus.AWAITING_REVIEW for f in finals)
+    # each active run owns at most graph.GraphDeps.max_workers variation threads in addition to its run thread
+    bound = workers * (1 + GraphDeps.max_workers)
+    assert peak - before <= bound < n_runs * (1 + GraphDeps.max_workers)
+    pool_threads = [t for t in threading.enumerate() if t.name.startswith("riskbot-run")]
+    assert len(pool_threads) <= workers

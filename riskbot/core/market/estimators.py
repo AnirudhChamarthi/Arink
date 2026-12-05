@@ -209,7 +209,7 @@ class FhsResult:
     var: float
     es: float
     sigma_next: float  # decimal units
-    filter: str  # "garch" or "ewma"
+    filter: str  # "garch", "ewma" or "historical" (zero variance: unfiltered fallback)
     fit: GarchFit | None
     z: np.ndarray = field(repr=False)
 
@@ -223,6 +223,11 @@ def fhs_var_es(r: np.ndarray, c: float, *, params: tuple[float, float, float] | 
     :math:`\\sigma_{T+1}`, and take the empirical quantile / tail mean of simulated losses
     :math:`-\\sigma_{T+1}z_t/100`. With ``params`` given, no fit is done (fixed-parameter filter).
     Falls back to EWMA(0.94) if the fit fails (or always, with ``force_ewma``).
+
+    Degenerate variance: if the filtered variance is not strictly positive and finite (e.g. a constant
+    zero-return series, where the standardised residuals are 0/0), the filter cannot be used. The result then
+    uses the unfiltered historical loss quantile and ES (``filter == "historical"``, ``sigma_next`` is NaN,
+    ``z`` is empty); callers must record a warning.
 
     ``condition_on``: if given (bootstrap use), the residuals come from ``r`` but the forecast
     :math:`\\sigma_{T+1}` is obtained by filtering this (actual) series, so the forecast stays conditional on
@@ -247,6 +252,9 @@ def fhs_var_es(r: np.ndarray, c: float, *, params: tuple[float, float, float] | 
         if condition_on is not None:
             s2_next = ewma_filter(xc)[1]
         kind = "ewma"
+    if not (np.all(np.isfinite(s2)) and np.all(s2 > 0) and math.isfinite(s2_next) and s2_next > 0):
+        var, es = empirical_var_es(-x / 100.0, c)
+        return FhsResult(var, es, float("nan"), "historical", fit, np.empty(0))
     z = x / np.sqrt(s2)
     sig_next = math.sqrt(s2_next)
     var, es = empirical_var_es(-sig_next * z / 100.0, c)

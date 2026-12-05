@@ -13,7 +13,7 @@ from __future__ import annotations
 
 from typing import Annotated, Literal
 
-from fastapi import APIRouter, Body, FastAPI, Path, Query, Response
+from fastapi import APIRouter, Body, Depends, FastAPI, Path, Query, Request, Response
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, ConfigDict
 
@@ -37,7 +37,8 @@ from riskbot.contract.types import (
     Trace,
 )
 
-from .errors import InternalErrorMiddleware, install_error_handlers
+from .auth import ApiAuthError, ApiSettings, Authenticator
+from .errors import InternalErrorMiddleware, error_response, install_error_handlers
 from .limits import BodySizeLimitMiddleware, check_dataset_limits, check_plan_limits
 
 PREFIX = "/v2"
@@ -68,23 +69,24 @@ def _errors(*statuses: int) -> dict[int | str, dict[str, object]]:
 RunId = Annotated[str, Path(description="Run id returned by `POST /v2/runs`.")]
 
 
-def _build_router(service: RunService) -> APIRouter:
+def _build_router(service: RunService, auth: Authenticator) -> APIRouter:
     """Create the ``/v2`` router bound to ``service``. Route functions are sync (``def``) because the
     service is blocking; FastAPI runs them in its thread pool."""
     r = APIRouter(prefix=PREFIX)
+    read, run, review = (Depends(auth.require(s)) for s in ("read", "run", "review"))
 
     @r.get("/health", response_model=Health, tags=["meta"], summary="Liveness probe")
     def health() -> Health:
         """Return `ok` and the contract version this API implements. Does not touch the service."""
         return Health(contract_version=CONTRACT_VERSION)
 
-    @r.get("/questions", response_model=list[QuestionInfo], tags=["catalogue"], responses=_errors(),
+    @r.get("/questions", dependencies=[read], response_model=list[QuestionInfo], tags=["catalogue"], responses=_errors(),
            summary="List the questions")
     def questions() -> list[QuestionInfo]:
         """The three risk questions with their dataset kind and default variation plan."""
         return service.questions()
 
-    @r.get("/models", response_model=list[ModelSpec], tags=["catalogue"], responses=_errors(422),
+    @r.get("/models", dependencies=[read], response_model=list[ModelSpec], tags=["catalogue"], responses=_errors(422),
            summary="List model specs")
     def list_models(
         question: Annotated[QuestionId | None, Query(description="Only models of this question.")] = None,
@@ -92,27 +94,27 @@ def _build_router(service: RunService) -> APIRouter:
         """Catalogue entries (parameters, metrics, labels) of every registered model, optionally filtered."""
         return service.list_models(question)
 
-    @r.get("/samples/{question}", response_model=Dataset, tags=["datasets"], responses=_errors(422),
+    @r.get("/samples/{question}", dependencies=[read], response_model=Dataset, tags=["datasets"], responses=_errors(422),
            summary="Synthetic sample dataset")
     def sample_dataset(question: QuestionId) -> Dataset:
         """The deterministic synthetic sample dataset for a question (`synthetic` is true)."""
         return service.sample_dataset(question)
 
-    @r.post("/datasets/validate", response_model=list[DataQualityFinding], tags=["datasets"],
+    @r.post("/datasets/validate", dependencies=[read], response_model=list[DataQualityFinding], tags=["datasets"],
             responses=_errors(413, 422), summary="Validate a dataset")
     def validate(dataset: Annotated[Dataset, Body(discriminator="kind")]) -> list[DataQualityFinding]:
         """Schema validation (by FastAPI) plus the question's data-quality model; returns its findings."""
         check_dataset_limits(dataset)
         return service.validate(dataset)
 
-    @r.post("/calc", response_model=ModelOutput, tags=["calculations"], responses=_errors(404, 413, 422),
+    @r.post("/calc", dependencies=[run], response_model=ModelOutput, tags=["calculations"], responses=_errors(404, 413, 422),
             summary="Run one model")
     def calc(request: CalcRequest) -> ModelOutput:
         """Run a single model synchronously and return its metrics, labels and traces."""
         check_dataset_limits(request.dataset)
         return service.calc(request)
 
-    @r.post("/runs", response_model=RunRecord, status_code=202, tags=["runs"], responses=_errors(413, 422),
+    @r.post("/runs", response_model=RunRecord, status_code=202, dependencies=[run], tags=["runs"], responses=_errors(413, 422),
             summary="Start a run")
     def start_run(request: RunRequest, response: Response) -> RunRecord:
         """Start a variation run in the background (`wait=False`) and return its record at once.
@@ -126,32 +128,32 @@ def _build_router(service: RunService) -> APIRouter:
         response.headers["Location"] = f"{PREFIX}/runs/{record.run_id}"
         return record
 
-    @r.get("/runs", response_model=list[RunRecord], tags=["runs"], responses=_errors(422), summary="List runs")
+    @r.get("/runs", response_model=list[RunRecord], dependencies=[read], tags=["runs"], responses=_errors(422), summary="List runs")
     def list_runs(
         limit: Annotated[int, Query(ge=1, le=1000, description="Maximum number of runs, newest first.")] = 100,
     ) -> list[RunRecord]:
         """Most recent runs first."""
         return service.list_runs(limit)
 
-    @r.get("/runs/{run_id}", response_model=RunRecord, tags=["runs"], responses=_errors(404, 422),
+    @r.get("/runs/{run_id}", dependencies=[read], response_model=RunRecord, tags=["runs"], responses=_errors(404, 422),
            summary="Run status")
     def get_run(run_id: RunId) -> RunRecord:
         """The run record, including its current status."""
         return service.get_run(run_id)
 
-    @r.get("/runs/{run_id}/result", response_model=RunResult, tags=["runs"], responses=_errors(404, 409, 422),
+    @r.get("/runs/{run_id}/result", dependencies=[read], response_model=RunResult, tags=["runs"], responses=_errors(404, 409, 422),
            summary="Run result")
     def get_result(run_id: RunId) -> RunResult:
         """Variations, comparison and qualitative assessment. 409 while pending/running or if failed."""
         return service.get_result(run_id)
 
-    @r.get("/runs/{run_id}/audit", response_model=list[AuditEvent], tags=["runs"], responses=_errors(404, 422),
+    @r.get("/runs/{run_id}/audit", dependencies=[read], response_model=list[AuditEvent], tags=["runs"], responses=_errors(404, 422),
            summary="Audit log")
     def audit_log(run_id: RunId) -> list[AuditEvent]:
         """Every recorded event of the run, oldest first."""
         return service.audit_log(run_id)
 
-    @r.post("/runs/{run_id}/review", response_model=RunRecord, tags=["review"],
+    @r.post("/runs/{run_id}/review", dependencies=[review], response_model=RunRecord, tags=["review"],
             responses=_errors(404, 409, 413, 422), summary="Review and sign off")
     def submit_review(run_id: RunId, review: ReviewSubmission) -> RunRecord:
         """Approve or reject a run awaiting review, optionally editing rubric factors. 409 otherwise."""
@@ -159,6 +161,7 @@ def _build_router(service: RunService) -> APIRouter:
 
     @r.get(
         "/runs/{run_id}/report",
+        dependencies=[read],
         response_model=Report,
         tags=["runs"],
         summary="Run report (JSON or Markdown)",
@@ -180,7 +183,7 @@ def _build_router(service: RunService) -> APIRouter:
             return Response(content=report.markdown, media_type="text/markdown; charset=utf-8")
         return report
 
-    @r.get("/traces/{trace_id}", response_model=Trace, tags=["traces"], responses=_errors(404, 422),
+    @r.get("/traces/{trace_id}", dependencies=[read], response_model=Trace, tags=["traces"], responses=_errors(404, 422),
            summary="Calculation trace")
     def get_trace(trace_id: Annotated[str, Path(description="'<model_id>-<12 hex>[-suffix]'.")]) -> Trace:
         """The step-by-step working (formula, substitution, value) behind a set of metrics."""
@@ -189,13 +192,28 @@ def _build_router(service: RunService) -> APIRouter:
     return r
 
 
-def create_app(service: RunService, *, cors_origins: list[str] | None = None) -> FastAPI:
+async def _auth_error(request: Request, exc: Exception):  # type: ignore[no-untyped-def]
+    assert isinstance(exc, ApiAuthError)
+    response = error_response(exc.status, "validation_failed", exc.message, exc.details)
+    response.headers.update(exc.headers)
+    return response
+
+
+def create_app(
+    service: RunService,
+    *,
+    cors_origins: list[str] | None = None,
+    settings: ApiSettings | None = None,
+) -> FastAPI:
     """Build the Riskbot v2 REST API over ``service``.
 
     Args:
         service: any implementation of ``contract.ports.RunService`` (LangGraph orchestration in
             production, ``contract.fakes.FakeRunService`` in tests).
-        cors_origins: allowed browser origins; defaults to the Vite dev server (5173) and preview server (4173) on localhost.
+        cors_origins: allowed browser origins; overrides ``settings.cors_origins`` (``RISKBOT_CORS_ORIGINS``),
+            which overrides ``DEFAULT_CORS_ORIGINS`` (Vite dev server 5173 and preview server 4173 on localhost).
+        settings: auth, rate limit and CORS configuration; defaults to ``ApiSettings.from_env()``. Auth is
+            required unless ``RISKBOT_AUTH=off`` / ``auth_enabled=False``; see ``auth.py``.
 
     Returns:
         A FastAPI app with routes under ``/v2``, OpenAPI at ``/v2/openapi.json`` and docs at ``/v2/docs``.
@@ -213,16 +231,21 @@ def create_app(service: RunService, *, cors_origins: list[str] | None = None) ->
         redoc_url=f"{PREFIX}/redoc",
         separate_input_output_schemas=False,
     )
+    settings = ApiSettings.from_env() if settings is None else settings
     app.state.service = service
     install_error_handlers(app)
-    app.include_router(_build_router(service))
+    app.add_exception_handler(ApiAuthError, _auth_error)
+    app.include_router(_build_router(service, Authenticator(settings)))
 
+    origins = cors_origins if cors_origins is not None else (
+        settings.cors_origins if settings.cors_origins is not None else DEFAULT_CORS_ORIGINS
+    )
     # add_middleware prepends: the last added is the outermost.
     app.add_middleware(BodySizeLimitMiddleware)
     app.add_middleware(InternalErrorMiddleware)
     app.add_middleware(
         CORSMiddleware,
-        allow_origins=list(DEFAULT_CORS_ORIGINS if cors_origins is None else cors_origins),
+        allow_origins=list(origins),
         allow_methods=["GET", "POST", "OPTIONS"],
         allow_headers=["*"],
         expose_headers=["Location"],

@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from concurrent.futures import wait as wait_futures
+
 import pytest
 
 from riskbot.orchestration.tests.helpers import CREATED, make_service
@@ -13,8 +15,7 @@ def _close_services():
     yield
     while CREATED:
         svc = CREATED.pop()
-        for t in list(svc._threads.values()):
-            t.join(10)
+        wait_futures(list(svc._threads.values()), 10)
         svc.close()
 
 

@@ -76,6 +76,18 @@ def zero_coupon_convexity_for_duration(modified_duration: float, y: float) -> fl
     return d * d + d / (1.0 + y)
 
 
+def exact_value_change(market_value: float, maturity: float, coupon: float, y: float, dy: float) -> float:
+    """Full-revaluation change in value: ``MV * (P(y + dy) / P(y) - 1)`` from the cash-flow schedule.
+
+    Exact for any shock size (no vertex, no sign flip for long bonds). The shocked yield is floored just above
+    -100% so that the discount factor stays defined.
+    """
+    if maturity <= 0:
+        return 0.0
+    y1 = max(y + dy, -0.99)
+    return market_value * (bond_price(maturity, coupon, y1) / bond_price(maturity, coupon, y) - 1.0)
+
+
 def value_change(market_value: float, modified_duration: float, convexity: float, dy: float) -> float:
     """Second-order Taylor approximation :math:`\\Delta V = MV(-D\\Delta y + \\tfrac12 C\\Delta y^2)`."""
     return market_value * (-modified_duration * dy + 0.5 * convexity * dy * dy)

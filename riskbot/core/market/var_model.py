@@ -164,39 +164,49 @@ def point_estimate(method: str, R: np.ndarray, w: np.ndarray, tickers: list[str]
                 table=[{"rank": i + 1, "loss": float(x)} for i, x in enumerate(tail)])
     elif method == "fhs":
         res = E.fhs_var_es(r, c)
-        fit = res.fit
-        assert fit is not None
-        if res.filter == "garch":
-            pers = fit.alpha + fit.beta
-            lr_vol = math.sqrt(fit.omega / (1 - pers)) / 100.0 if pers < 1 - 1e-6 else None
-            if lr_vol is None:
-                warn.append(f"GARCH fit is on the stationarity boundary (alpha+beta = {pers:.6f}): integrated "
-                            "volatility, no long-run variance; the one-step forecast is still used.")
-            tb.step("garch_fit", "GARCH(1,1) fit to portfolio returns in percent (arch, zero mean, normal QMLE)",
-                    r"\sigma_t^2=\omega+\alpha x_{t-1}^2+\beta\sigma_{t-1}^2,\ x_t=100\,r_{p,t}",
-                    f"omega = {_f(fit.omega)}, alpha = {_f(fit.alpha)}, beta = {_f(fit.beta)}, alpha+beta = {_f(pers)}",
-                    value=pers, unit=Unit.RATIO,
-                    table=[{"parameter": "omega", "value": fit.omega}, {"parameter": "alpha", "value": fit.alpha},
-                           {"parameter": "beta", "value": fit.beta}, {"parameter": "persistence", "value": pers},
-                           {"parameter": "long_run_daily_vol", "value": lr_vol},
-                           {"parameter": "loglik", "value": fit.loglik}],
-                    note="Initial variance: arch backcast (0.94-weighted mean of the first 75 squared returns).")
-            ctx["garch_params"] = (fit.omega, fit.alpha, fit.beta)
-        else:
-            msg = f"GARCH(1,1) fit failed or did not converge ({fit.message}); EWMA(lambda=0.94) filter used instead."
+        if res.filter == "historical":
+            msg = ("Filtered variance is zero (e.g. a constant return series): the GARCH/EWMA filter is undefined; "
+                   "VaR and ES use the unfiltered historical loss quantile and tail mean.")
             warn.append(msg)
-            tb.step("garch_fit", "Volatility filter: EWMA fallback", r"\sigma_t^2=\lambda\sigma_{t-1}^2+(1-\lambda)x_{t-1}^2",
-                    "lambda = 0.94, sigma_0^2 = mean(x^2)", value=0.94, unit=Unit.RATIO, note=msg)
-        tb.step("sigma_forecast", "One-day-ahead volatility forecast", r"\sigma_{T+1}^2=\omega+\alpha x_T^2+\beta\sigma_T^2",
-                f"sigma_T+1 = {_f(res.sigma_next)} (decimal)", value=res.sigma_next, unit=FG)
-        tb.step("standardized_residuals", "Standardised residuals", r"z_t=x_t/\sigma_t",
-                f"n = {res.z.size}, std(z) = {_f(float(res.z.std(ddof=1)))}, min(z) = {_f(float(res.z.min()))}",
-                value=float(res.z.std(ddof=1)), unit=Unit.RATIO)
-        tb.step("var_1d", "1-day VaR (FHS)", r"VaR_1=Q_c\left(-\sigma_{T+1}z_t\right)",
-                f"np.quantile(-{_f(res.sigma_next)} z, {c}) = {_f(res.var)}", value=res.var, unit=FG)
-        tb.step("es_1d", "1-day ES (FHS)", r"ES_1=\mathrm{mean}\{-\sigma_{T+1}z_t:\ -\sigma_{T+1}z_t\ge VaR_1\}",
-                f"tail mean = {_f(res.es)}", value=res.es, unit=FG)
-        v1, e1 = res.var, res.es
+            tb.step("fhs_fallback", "Unfiltered historical fallback (zero variance)",
+                    r"\sigma_t^2=0\Rightarrow z_t\ \text{undefined};\ \text{use}\ L_t=-r_{p,t}",
+                    f"n = {r.size} raw losses; VaR = {_f(res.var)}, ES = {_f(res.es)}",
+                    value=0.0, unit=FG, note=msg)
+            v1, e1 = res.var, res.es
+        else:
+            fit = res.fit
+            assert fit is not None
+            if res.filter == "garch":
+                pers = fit.alpha + fit.beta
+                lr_vol = math.sqrt(fit.omega / (1 - pers)) / 100.0 if pers < 1 - 1e-6 else None
+                if lr_vol is None:
+                    warn.append(f"GARCH fit is on the stationarity boundary (alpha+beta = {pers:.6f}): integrated "
+                                "volatility, no long-run variance; the one-step forecast is still used.")
+                tb.step("garch_fit", "GARCH(1,1) fit to portfolio returns in percent (arch, zero mean, normal QMLE)",
+                        r"\sigma_t^2=\omega+\alpha x_{t-1}^2+\beta\sigma_{t-1}^2,\ x_t=100\,r_{p,t}",
+                        f"omega = {_f(fit.omega)}, alpha = {_f(fit.alpha)}, beta = {_f(fit.beta)}, alpha+beta = {_f(pers)}",
+                        value=pers, unit=Unit.RATIO,
+                        table=[{"parameter": "omega", "value": fit.omega}, {"parameter": "alpha", "value": fit.alpha},
+                               {"parameter": "beta", "value": fit.beta}, {"parameter": "persistence", "value": pers},
+                               {"parameter": "long_run_daily_vol", "value": lr_vol},
+                               {"parameter": "loglik", "value": fit.loglik}],
+                        note="Initial variance: arch backcast (0.94-weighted mean of the first 75 squared returns).")
+                ctx["garch_params"] = (fit.omega, fit.alpha, fit.beta)
+            else:
+                msg = f"GARCH(1,1) fit failed or did not converge ({fit.message}); EWMA(lambda=0.94) filter used instead."
+                warn.append(msg)
+                tb.step("garch_fit", "Volatility filter: EWMA fallback", r"\sigma_t^2=\lambda\sigma_{t-1}^2+(1-\lambda)x_{t-1}^2",
+                        "lambda = 0.94, sigma_0^2 = mean(x^2)", value=0.94, unit=Unit.RATIO, note=msg)
+            tb.step("sigma_forecast", "One-day-ahead volatility forecast", r"\sigma_{T+1}^2=\omega+\alpha x_T^2+\beta\sigma_T^2",
+                    f"sigma_T+1 = {_f(res.sigma_next)} (decimal)", value=res.sigma_next, unit=FG)
+            tb.step("standardized_residuals", "Standardised residuals", r"z_t=x_t/\sigma_t",
+                    f"n = {res.z.size}, std(z) = {_f(float(res.z.std(ddof=1)))}, min(z) = {_f(float(res.z.min()))}",
+                    value=float(res.z.std(ddof=1)), unit=Unit.RATIO)
+            tb.step("var_1d", "1-day VaR (FHS)", r"VaR_1=Q_c\left(-\sigma_{T+1}z_t\right)",
+                    f"np.quantile(-{_f(res.sigma_next)} z, {c}) = {_f(res.var)}", value=res.var, unit=FG)
+            tb.step("es_1d", "1-day ES (FHS)", r"ES_1=\mathrm{mean}\{-\sigma_{T+1}z_t:\ -\sigma_{T+1}z_t\ge VaR_1\}",
+                    f"tail mean = {_f(res.es)}", value=res.es, unit=FG)
+            v1, e1 = res.var, res.es
     elif method == "evt":
         q = eff["evt_threshold_quantile"]
         try:
@@ -328,6 +338,7 @@ def rolling_forecasts(method: str, R: np.ndarray, w: np.ndarray, eff: dict[str, 
     elif method == "fhs":
         params = None
         fallbacks = 0
+        zero_var = 0
         start = None
         for i in range(T):
             seg = r[i:i + window]
@@ -341,8 +352,11 @@ def rolling_forecasts(method: str, R: np.ndarray, w: np.ndarray, eff: dict[str, 
                     fallbacks += 1
             res = E.fhs_var_es(seg, c, params=params) if params else _ewma_fhs(seg, c)
             out[i] = res.var
+            zero_var += res.filter == "historical"
         if fallbacks:
             notes.append(f"FHS backtest: {fallbacks} of {-(-T // FHS_REFIT_EVERY)} GARCH re-fits failed; EWMA used for those blocks.")
+        if zero_var:
+            notes.append(f"FHS backtest: {zero_var} of {T} windows have zero filtered variance; unfiltered historical VaR used for those.")
     elif method == "evt":
         q = eff["evt_threshold_quantile"]
         for i in range(T):
@@ -353,12 +367,8 @@ def rolling_forecasts(method: str, R: np.ndarray, w: np.ndarray, eff: dict[str, 
 
 
 def _ewma_fhs(seg: np.ndarray, c: float) -> E.FhsResult:
-    x = 100.0 * seg
-    s2, s2n = E.ewma_filter(x)
-    z = x / np.sqrt(s2)
-    sn = math.sqrt(s2n)
-    var, es = E.empirical_var_es(-sn * z / 100.0, c)
-    return E.FhsResult(var, es, sn / 100.0, "ewma", None, z)
+    """EWMA-filtered FHS for one backtest block (zero variance falls back to historical inside the estimator)."""
+    return E.fhs_var_es(seg, c, force_ewma=True)
 
 
 # --------------------------------------------------------------------------------------------
@@ -378,6 +388,11 @@ class VarModel:
         pf = build_portfolio(ds, mid)
         if not pf.risky:
             raise ValidationFailed(f"{mid}: no non-cash positions, nothing to measure", model_id=mid)
+        dup_msgs: list[str] = []
+        if pf.duplicate_tickers:
+            dup_msgs.append(
+                f"Duplicate position tickers netted into one line each (market values summed): "
+                f"{', '.join(pf.duplicate_tickers)}. The result is unchanged by netting; check the dataset.")
         n_clean = pf.R.shape[0]
         if n_clean < MIN_OBS:
             raise ValidationFailed(f"{mid}: only {n_clean} complete observations (need >= {MIN_OBS})",
@@ -387,6 +402,11 @@ class VarModel:
         rng = np.random.default_rng(seed)
         findings: list[DataQualityFinding] = []
         warnings: list[str] = []
+        for msg in dup_msgs:
+            warnings.append(msg)
+            findings.append(DataQualityFinding(check="duplicate_tickers", severity=Severity.WARNING,
+                                               field="positions.ticker", subject=",".join(pf.duplicate_tickers),
+                                               count=len(pf.duplicate_tickers), message=msg))
 
         input_hash = model_input_hash(mid, ds, eff, seed)
         tb = TraceBuilder(

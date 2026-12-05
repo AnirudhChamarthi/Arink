@@ -56,6 +56,7 @@ from riskbot.contract.types import (
 from . import limits
 from .guidance import PROMPTS, SERVER_INSTRUCTIONS, render_prompt
 from .rendering import render_trace
+from .escape import one_line
 
 __all__ = ["create_server", "READ_ONLY", "STATE_CHANGING", "TOOL_NAMES"]
 
@@ -107,7 +108,7 @@ def _validation_summary(exc: ValidationError) -> str:
 def error_message(exc: BaseException) -> str:
     """The client-facing message for an exception: ``'<code>: <message>'``, never a stack trace."""
     if isinstance(exc, RiskbotError):
-        return f"{exc.code}: {exc.message}"
+        return f"{exc.code}: {one_line(exc.message, 1000)}"
     if isinstance(exc, ValidationError):
         return f"{ValidationFailed.code}: {_validation_summary(exc)}"
     return "internal: unexpected server error (details in the server log)"

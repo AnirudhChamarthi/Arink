@@ -5,5 +5,6 @@ calls ``create_app(service)`` and serves the result. See ``README.md`` for route
 """
 
 from .app import create_app
+from .auth import ApiSettings, ConfigError
 
-__all__ = ["create_app"]
+__all__ = ["ApiSettings", "ConfigError", "create_app"]

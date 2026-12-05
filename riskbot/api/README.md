@@ -11,7 +11,8 @@ app = create_app(service)                                  # CORS: http://localh
 app = create_app(service, cors_origins=["https://ui.example"])
 ```
 
-The composition root serves it: `python -m riskbot.app api` (default port 8000).
+The composition root serves it: `python -m riskbot.app api` (default port 8000; `--no-auth` for local
+development). Authentication is required by default, see [Authentication](#authentication).
 OpenAPI: `GET /v2/openapi.json`. Swagger UI: `/v2/docs`. ReDoc: `/v2/redoc`. Title "Riskbot v2 API",
 version = `CONTRACT_VERSION`.
 
@@ -37,6 +38,47 @@ version = `CONTRACT_VERSION`.
 `question` (path or query) must be a `QuestionId` value: `q1_market`, `q2_balance_sheet`, `q3_transition`;
 anything else is 422. Dataset bodies are discriminated on `kind` (`market`, `balance_sheet`, `climate`).
 Every route can also return 500.
+
+## Authentication
+
+Every route except `GET /v2/health` needs `Authorization: Bearer <token>`. Configuration comes from the
+environment (`ApiSettings.from_env()`), or pass `create_app(service, settings=ApiSettings(...))`:
+
+| Variable | Meaning |
+|---|---|
+| `RISKBOT_API_TOKENS` | comma-separated `token:scope1\|scope2` entries, e.g. `s3cret:read\|run,rev-tok:read\|review` |
+| `RISKBOT_AUTH` | `on` (default) or `off`. `off` disables auth for local development; `--no-auth` does the same |
+| `RISKBOT_RATE_LIMIT` | requests per minute per token, default 60, `0` = unlimited |
+| `RISKBOT_CORS_ORIGINS` | comma-separated origins replacing `DEFAULT_CORS_ORIGINS` (a `cors_origins=` argument wins) |
+
+Default is **closed**: with no tokens and auth not explicitly off, every route but health returns 401.
+
+| Scope | Routes |
+|---|---|
+| `read` | all `GET` routes except health, and `POST /v2/datasets/validate` |
+| `run` | `POST /v2/runs`, `POST /v2/calc` |
+| `review` | `POST /v2/runs/{run_id}/review` |
+
+Scopes are independent (`run` does not include `read`); a token carries the union of its scopes.
+
+| Situation | Status | `details` |
+|---|---|---|
+| Missing or malformed header, unknown token | 401 + `WWW-Authenticate: Bearer` | `{"reason": "unauthorized"}` |
+| Valid token without the route's scope | 403 | `{"reason": "forbidden", "required_scope": ...}` |
+| More than the limit within a sliding 60 s window, per token | 429 + `Retry-After` | `{"reason": "rate_limited", "retry_after_seconds": n}` |
+
+`ErrorBody.code` has no auth values, so these use `validation_failed`; clients branch on status and
+`details.reason` (see `CONTRACT_REQUESTS.md`). Tokens are compared with `hmac.compare_digest` against every
+configured token, are never logged or echoed, and the limiter keys on a SHA-256 digest. The limiter counts
+requests with a known token only (including 403s); it is in memory and per process.
+
+```bash
+export RISKBOT_API_TOKENS='dev-token:read|run|review'
+python -m riskbot.app api
+curl -s -H "Authorization: Bearer dev-token" http://localhost:8000/v2/questions
+```
+
+The curl examples below assume `-H "Authorization: Bearer $TOKEN"` or `--no-auth`.
 
 ## Error model
 
@@ -108,6 +150,7 @@ curl -s $API/samples/q4                    # 422 {"code":"validation_failed","de
 | File | Purpose |
 |---|---|
 | `__init__.py` | exports `create_app` |
+| `auth.py` | `ApiSettings` (env), bearer-token scopes, sliding-window rate limiter |
 | `app.py` | `create_app`, the `/v2` router, OpenAPI metadata, middleware wiring |
 | `errors.py` | `ErrorBody` exception handlers and the 500 guard middleware |
 | `limits.py` | 10 MB body limit middleware, `catalog.LIMITS` checks for datasets and plans |
@@ -117,8 +160,9 @@ Tests: `python3 -m pytest riskbot/api` (offline, no server).
 
 ## Known limitations
 
-- No authentication or rate limiting: the API is meant for a local or trusted network. Reviewer identity
-  is whatever the client sends in `ReviewSubmission.reviewer`.
+- Static shared tokens only: no user identity, expiry or revocation without a restart. Reviewer identity
+  is whatever the client sends in `ReviewSubmission.reviewer`. Failed authentications are not rate limited,
+  and the limiter is per process (not shared between workers). Serve behind TLS.
 - The plan limit uses an upper bound before `applies_when` de-duplication; the planner applies the
   exact count. A plan whose bound exceeds 1000 but whose deduplicated size would not is rejected here.
 - Request bodies are buffered in memory (up to 10 MB) before routing.

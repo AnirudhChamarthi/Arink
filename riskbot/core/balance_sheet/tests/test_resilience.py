@@ -26,8 +26,7 @@ def vasicek_stdlib(pd, rho, q):
 
 
 def zc_dv(mv, T, y, dy):
-    d, c = T / (1 + y), T * (T + 1) / (1 + y) ** 2
-    return mv * (-d * dy + 0.5 * c * dy * dy)
+    return mv * (((1 + y) / (1 + y + dy)) ** T - 1)  # exact zero-coupon repricing
 
 
 # ------------------------------------------------------------------------------------------------ hand check
@@ -40,8 +39,7 @@ def test_tiny_bank_against_hand_calculation(tiny):
     dy, y = 0.01, 0.04
     dv_hqla, dv_afs, dv_htm = zc_dv(200, 5, y, dy), zc_dv(100, 4, y, dy), zc_dv(250, 10, y, dy)
     # loans: one cash flow at the 0.5y repricing date, yield 6%
-    d_l, c_l = 0.5 / 1.06, 0.5 * 1.5 / 1.06**2
-    dv_loans = 500 * (-d_l * dy + 0.5 * c_l * dy * dy)
+    dv_loans = 500 * ((1.06 / (1.06 + dy)) ** 0.5 - 1)
     d_a = dv_hqla + dv_afs + dv_htm + dv_loans
     d_liab = -800 * 2 * (1 - 0.5) * dy - 50 * (10 / 365) * dy
     d_swap_dur = (1.04 / 0.04) * (1 - 1.04**-3) / 1.04  # par bond closed form
@@ -267,9 +265,8 @@ def test_inconsistent_data_raises(tiny):
     unreconciled = tiny_bank(loan_pools=[LoanPool(segment="all", ead=100, pd=0.02, lgd=0.4, asset_correlation=0.1)])
     with pytest.raises(ValidationFailed, match="reconcile"):
         MODEL.run(unreconciled, {}, 0)
-    dupes = tiny_bank(assets=tiny.assets + [tiny.assets[0]])
-    with pytest.raises(ValidationFailed, match="duplicate"):
-        MODEL.run(dupes, {}, 0)
+    with pytest.raises(ValueError, match="duplicate"):
+        tiny_bank(assets=tiny.assets + [tiny.assets[0]])
     inf_bank = tiny.model_copy(update={"policy_rate": float("inf")})
     with pytest.raises(ValidationFailed):
         MODEL.run(inf_bank, {}, 0)

@@ -32,3 +32,9 @@ exceptions are 500 `internal` with no internal detail."
 by appending an event to `service.store` directly.
 **Proposed change.** Have `FakeRunService.start_run` / `submit_review` append `AuditEvent`s for each
 status transition (`created`, `awaiting_review`, `approved`/`rejected`).
+
+## Auth error codes
+
+`ErrorBody.code` has no `unauthorized`, `forbidden` or `rate_limited` values, so 401/403/429 currently use
+`validation_failed` with `details.reason` set. Please add those codes to the contract so the status and
+code can agree.

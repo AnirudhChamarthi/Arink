@@ -313,7 +313,13 @@ def run_transition(dataset: Any, params: dict[str, Any] | None, seed: int,
     sims = simulate_portfolio_losses(c, mv, sig, z) / long_mv
     q05, q50, q95 = (float(x) for x in np.quantile(sims, [0.05, 0.5, 0.95]))
     loss_amount = q50 * long_mv
-    level = "low" if q50 < a.low_threshold else "moderate" if q50 < a.moderate_threshold else "high"
+    if cov:
+        level = "low" if q50 < a.low_threshold else "moderate" if q50 < a.moderate_threshold else "high"
+    else:
+        # No long holding has emissions (e.g. missing_data="exclude" with no reported scope 1+2): the 0% loss
+        # is not evidence of low exposure, so the label is insufficient_data (catalog 2.1.0).
+        level = "insufficient_data"
+        tb.warn("No long holding has emissions data; loss is not informative and exposure_level is insufficient_data.")
     tb.step("loss_pct", "Monte Carlo median loss / long MV",
             r"\operatorname{median}_k \frac{1}{MV_{long}} \sum_i MV_i \min\left(c_i e^{\sigma_i Z_{ki} - \sigma_i^2/2}, 1\right)",
             f"median of {n} draws = {q50:.6f} (central sigma=0: {central_pct:.6f}); exposure_level = {level} "

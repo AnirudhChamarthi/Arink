@@ -197,14 +197,21 @@ def evaluate(bs: BankBalanceSheet, sc: Scenario) -> StressResult:  # noqa: C901 
     rows: list[AssetRow] = []
     for a in bs.assets:
         t, y, d, c, src = asset_risk(a, bs.policy_rate)
-        dv = ins.value_change(a.market_value, d, c, dy)
+        if src in ("derived", "derived D, given C"):  # full cash-flow repricing at the shocked yield
+            dv = ins.exact_value_change(a.market_value, t, a.coupon_rate, y, dy)
+            src = "derived, exact repricing"
+        elif src == "given D, zero-coupon C":  # equivalent zero-coupon bond, T = D (1 + y)
+            dv = ins.exact_value_change(a.market_value, d * (1.0 + y), 0.0, y, dy)
+            src = "given D, exact zero-coupon repricing"
+        else:  # user-supplied D and C: only the second-order approximation is available
+            dv = ins.value_change(a.market_value, d, c, dy)
         carrying = a.book_value if a.kind == "htm_securities" else (
             a.market_value if a.kind in FAIR_VALUE_KINDS else a.book_value)
         rows.append(AssetRow(a.id, a.kind, a.book_value, a.market_value, carrying, t, y, d, c, src, dv,
                              a.market_value + dv, hqla_level(a)))
-        if c > 0 and dy > d / c:
+        if src == "given" and c > 0 and dy > d / c:
             warnings.append(f"asset {a.id}: shock beyond the convexity vertex D/C = {1e4 * d / c:.0f} bp; the "
-                            "second-order approximation then understates the loss")
+                            "supplied duration/convexity approximation then understates the loss")
     delta_assets = sum(r.dv for r in rows)
 
     # --- 2. Liabilities and hedges ------------------------------------------------------------

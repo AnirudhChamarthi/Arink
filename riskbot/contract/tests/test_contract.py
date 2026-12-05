@@ -154,3 +154,52 @@ def test_fixed_now_is_timezone_aware():
     from riskbot.contract.fakes import FIXED_NOW
 
     assert FIXED_NOW.tzinfo is not None and FIXED_NOW.tzinfo.utcoffset(FIXED_NOW) == dt.timedelta(0)
+
+
+def _market_payload(returns, missing=None):
+    d = json.loads(fake_dataset(QuestionId.Q1).model_dump_json())
+    t = next(iter(d["returns"]))
+    d["returns"][t] = returns(d["returns"][t])
+    if missing is not None:
+        d["missing"] = {t: missing}
+    return d, t
+
+
+def test_null_in_returns_list_rejected():
+    from pydantic import ValidationError
+
+    from riskbot.contract.types import MarketDataset
+
+    d = MarketDataset.model_validate(fake_dataset(QuestionId.Q1).model_dump())
+    series = list(d.returns[next(iter(d.returns))])
+    series[0] = None
+    with pytest.raises(ValidationError, match="null value"):
+        MarketDataset(**{**d.model_dump(), "returns": {**d.returns, next(iter(d.returns)): series}})
+
+
+def test_null_over_json_round_trip_rejected():
+    from pydantic import ValidationError
+
+    from riskbot.contract.types import MarketDataset
+
+    d, t = _market_payload(lambda s: s[:2] + [None] + s[3:])
+    with pytest.raises(ValidationError, match="null value"):
+        MarketDataset.model_validate_json(json.dumps(d))
+    with pytest.raises(ValidationError):  # NaN serialised as null by a client
+        RunRequest.model_validate_json(json.dumps({"question": "q1_market", "dataset": d}))
+
+
+def test_explicit_missing_mask_is_the_only_gap_and_is_validated():
+    from pydantic import ValidationError
+
+    from riskbot.contract.types import MarketDataset
+
+    d, t = _market_payload(lambda s: [0.0] + s[1:], missing=[0])
+    ds = MarketDataset.model_validate_json(json.dumps(d))
+    assert ds.returns_with_gaps(t)[0] is None
+    d["missing"] = {t: [0, 0]}
+    with pytest.raises(ValidationError):
+        MarketDataset.model_validate(d)
+    d["missing"] = {t: [10**6]}
+    with pytest.raises(ValidationError):
+        MarketDataset.model_validate(d)

@@ -46,7 +46,7 @@ def _too_many_bs_items():
 def _too_many_holdings():
     ds = fakes.fake_dataset(QuestionId.Q3)
     h = ClimateHolding(issuer="x", sector="energy", market_value=1, evic=1, revenue=1)
-    return ds.model_copy(update={"holdings": [h] * (LIM["max_holdings"] + 1)})
+    return ds.model_copy(update={"holdings": [h.model_copy(update={"issuer": f"x{i}"}) for i in range(LIM["max_holdings"] + 1)]})
 
 
 LIMIT_CASES = [(QuestionId.Q1, _too_many_positions), (QuestionId.Q1, _too_long_history),
@@ -179,3 +179,14 @@ def test_missing_sample_is_not_found():
 def test_raising_model_helper_is_selective():
     m = RaisingModel(catalog.MODEL_SPECS["q1.var"], when=lambda p: p.get("method") == "evt")
     assert m.run(fakes.fake_dataset(QuestionId.Q1), {"method": "normal"}, 1).model_id == "q1.var"
+
+
+def test_extra_from_other_question_is_rejected():
+    from riskbot.contract.types import ExtraRun
+
+    svc = make_service()
+    plan = catalog.DEFAULT_PLANS[QuestionId.Q1].model_copy(deep=True)
+    plan.extras = [ExtraRun(model_id="q3.transition")]
+    with pytest.raises(ValidationFailed, match="q3.transition.*q3.*not q1"):
+        svc.start_run(RunRequest(question=QuestionId.Q1, dataset=fakes.fake_dataset(QuestionId.Q1), plan=plan))
+    assert svc.list_runs() == []

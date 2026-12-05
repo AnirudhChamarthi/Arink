@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import datetime as dt
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Any
 
 import numpy as np
@@ -41,17 +41,23 @@ class Portfolio:
     dates: list[dt.date]  # dates of R rows
     dropped_dates: list[dt.date]  # dates removed for missing values
     missing_by_ticker: dict[str, int]
+    duplicate_tickers: list[str] = field(default_factory=list)  # tickers with >1 position, netted into one line
 
 
 def build_portfolio(ds: MarketDataset, model_id: str) -> Portfolio:
     """Weights :math:`w_i = MV_i / \\sum_j |MV_j|` (cash MV = quantity) and listwise deletion of missing returns."""
     mv: dict[str, float] = {}
+    counts: dict[str, int] = {}
     cash: set[str] = set()
     for p in ds.positions:
         value = p.quantity if p.asset_class == "cash" else p.quantity * p.price
         mv[p.ticker] = mv.get(p.ticker, 0.0) + value
+        counts[p.ticker] = counts.get(p.ticker, 0) + 1
         if p.asset_class == "cash":
             cash.add(p.ticker)
+    # The MarketDataset validator rejects duplicate tickers, so this only happens when that check is bypassed.
+    # Netting is kept (the result is unchanged); the caller reports it as a warning.
+    duplicates = [t for t, k in counts.items() if k > 1]
     tickers = list(mv)
     mvs = np.array([mv[t] for t in tickers], dtype=float)
     gross = float(np.abs(mvs).sum())
@@ -63,7 +69,7 @@ def build_portfolio(ds: MarketDataset, model_id: str) -> Portfolio:
     cash_weight = float(sum(weights[tickers.index(t)] for t in cash))
     n = len(ds.dates)
     if risky:
-        raw = np.array([[np.nan if v is None else float(v) for v in ds.returns[t]] for t in risky]).T
+        raw = np.array([[np.nan if v is None else float(v) for v in ds.returns_with_gaps(t)] for t in risky]).T
         raw = raw.reshape(n, len(risky))
     else:
         raw = np.zeros((n, 0))
@@ -75,4 +81,4 @@ def build_portfolio(ds: MarketDataset, model_id: str) -> Portfolio:
     dates = [d for d, k in zip(ds.dates, keep) if k]
     dropped = [d for d, k in zip(ds.dates, keep) if not k]
     return Portfolio(tickers, mvs, weights, gross, risky, w_risky, cash_weight, raw[keep], dates, dropped,
-                     missing_by_ticker)
+                     missing_by_ticker, duplicates)

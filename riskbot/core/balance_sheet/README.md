@@ -58,6 +58,11 @@ zero-coupon bond with that duration, $C = D^2 + D/(1+y)$.
 
 ### 2.2 Economic value of equity
 
+Assets without a supplied duration (and those with a supplied duration but no convexity, treated as the
+equivalent zero-coupon bond with $T = D(1+y)$) are repriced **exactly**:
+$\Delta V_j = MV_j\,(P(y+\Delta y)/P(y) - 1)$ from the full cash-flow schedule; $D$ and $C$ are reported as
+diagnostics only. The Taylor formula below applies only when both $D$ and $C$ are supplied.
+
 $$
 \Delta V_j = MV_j\left(-D_j\Delta y + \tfrac12 C_j \Delta y^2\right),\qquad \Delta A = \sum_j \Delta V_j
 $$
@@ -235,7 +240,7 @@ grid the verdict flips with `run_speed`, `htm_treatment` and `loss_severity`.
 
 1. Instantaneous parallel shift; no curve twists, basis, spread or optionality (prepayment, deposit migration).
 2. Par-bond yield = coupon for derived durations (ignores the yield implied by market value); annual coupons.
-3. Second-order Taylor revaluation for all assets.
+3. Exact cash-flow repricing (Taylor only for user-supplied D and C).
 4. Non-maturity deposit duration $2(1-\beta)$ years; wholesale duration = maturity; no liability convexity.
 5. Swap value change from par-bond duration of the fixed leg; floating leg resets immediately.
 6. NII on a static balance sheet; no capital effect of NII.
@@ -271,9 +276,9 @@ models call `conformance.resolve_params` and return the effective parameters.
 
 ## 9. Limitations
 
-* **Large shocks:** the quadratic approximation has a vertex at $\Delta y = D/C$; beyond it the approximated
-  loss shrinks (e.g. ≈ 700 bp for a 15-year bond). A warning is emitted per asset; the reverse-stress rate
-  search may then be non-monotone (warned).
+* **Large shocks:** derived assets are repriced exactly, so there is no vertex. Only assets with user-supplied
+  duration *and* convexity use the quadratic approximation, whose vertex is at $\Delta y = D/C$; a warning is
+  emitted for those beyond it.
 * Duration from the coupon rather than the market yield overstates duration for deep-discount bonds.
 * No behavioural modelling of deposits (betas and run-off are inputs), no prepayment/extension risk in MBS.
 * One-period, instantaneous: no dynamic balance sheet, no funding from central-bank facilities or repo of

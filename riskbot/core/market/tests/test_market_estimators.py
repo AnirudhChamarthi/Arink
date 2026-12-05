@@ -355,3 +355,14 @@ def test_moving_block_indices():
     assert idx.shape == (250,) and idx.min() >= 0 and idx.max() < 250
     blocks = idx[: 6 * 41].reshape(41, 6)
     assert np.all(np.diff(blocks, axis=1) == 1)  # contiguous within blocks
+
+
+def test_fhs_var_es_zero_variance_uses_unfiltered_historical():
+    r = np.zeros(120)
+    res = E.fhs_var_es(r, 0.99)
+    assert res.filter == "historical"
+    assert res.var == 0.0 and res.es == 0.0
+    assert res.z.size == 0 and math.isnan(res.sigma_next)
+    # a non-degenerate series keeps the filtered path
+    r2 = np.random.default_rng(2).standard_normal(300) * 0.01
+    assert E.fhs_var_es(r2, 0.99).filter in ("garch", "ewma")

@@ -6,7 +6,8 @@ Responsibilities
   expansion) so bad requests fail before a run exists.
 * Run lifecycle: ``pending -> running -> awaiting_review -> approved | rejected``; ``failed`` from any
   non-terminal state. Every transition is written to the ``RunStore`` with an ``AuditEvent``.
-* Threading: ``start_run(wait=False)`` drives the graph in a daemon thread; ``wait=True`` drives it in
+* Threading: ``start_run(wait=False)`` submits the graph to a bounded ``ThreadPoolExecutor`` (``max_workers``,
+  default 4) so extra runs queue instead of spawning threads; ``wait=True`` drives it in
   the caller's thread and returns once the graph pauses for review (or fails). A per-run re-entrant lock
   is held while the graph is being driven, so ``submit_review`` cannot resume a run whose interrupt has
   not been checkpointed yet. Different runs never share a lock.
@@ -17,6 +18,7 @@ from __future__ import annotations
 
 import sqlite3
 import threading
+from concurrent.futures import Future, ThreadPoolExecutor, wait as wait_futures
 import uuid
 from typing import Any, Callable
 
@@ -55,6 +57,7 @@ TRANSITIONS: dict[RunStatus, set[RunStatus]] = {
     RunStatus.AWAITING_REVIEW: {RunStatus.APPROVED, RunStatus.REJECTED, RunStatus.FAILED},
 }
 _NOT_FINISHED = (RunStatus.PENDING, RunStatus.RUNNING, RunStatus.FAILED)
+DEFAULT_MAX_WORKERS = 4
 _DEFAULT_SEED = 20261123  # same default as CalcRequest / RunRequest
 
 
@@ -82,7 +85,10 @@ class OrchestratedRunService:
         samples: dict[QuestionId, Callable[[], Dataset]],
         drafter: ports.RationaleDrafter | None = None,
         checkpoint_path: str = ":memory:",
+        max_workers: int = DEFAULT_MAX_WORKERS,
     ) -> None:
+        if max_workers < 1:
+            raise ValueError("max_workers must be >= 1")
         self.registry, self.planner, self.executor = registry, planner, executor
         self.comparator, self.verifier, self.store = comparator, verifier, store
         self.reporter, self.assessor, self.drafter = reporter, assessor, drafter
@@ -91,7 +97,8 @@ class OrchestratedRunService:
         self.checkpointer = SqliteSaver(self._conn)
         self._locks: dict[str, threading.RLock] = {}
         self._locks_guard = threading.Lock()
-        self._threads: dict[str, threading.Thread] = {}
+        self._pool = ThreadPoolExecutor(max_workers=max_workers, thread_name_prefix="riskbot-run")
+        self._threads: dict[str, Future] = {}  # run_id -> future of the background drive
         deps = GraphDeps(store=store, planner=planner, executor=executor, comparator=comparator, verifier=verifier,
                          reporter=reporter, assessor=assessor, drafter=drafter, transition=self._transition,
                          audit=self._audit)
@@ -225,17 +232,14 @@ class OrchestratedRunService:
         if wait:
             self._drive(rec.run_id, initial)
             return self.store.get_run(rec.run_id)
-        t = threading.Thread(target=self._drive, args=(rec.run_id, initial), name=f"riskbot-{rec.run_id}",
-                             daemon=True)
-        self._threads[rec.run_id] = t
-        t.start()
+        self._threads[rec.run_id] = self._pool.submit(self._drive, rec.run_id, initial)
         return rec
 
     def join(self, run_id: str, timeout: float | None = None) -> RunRecord:
         """Wait for a background run's thread (test/CLI helper, not part of ``RunService``)."""
-        t = self._threads.get(run_id)
-        if t is not None:
-            t.join(timeout)
+        fut = self._threads.get(run_id)
+        if fut is not None:
+            wait_futures([fut], timeout)
         return self.store.get_run(run_id)
 
     def list_runs(self, limit: int = 100) -> list[RunRecord]:
@@ -291,7 +295,8 @@ class OrchestratedRunService:
         return self.store.audit_log(run_id)
 
     def close(self) -> None:
-        """Close the checkpoint database connection (idempotent)."""
+        """Wait for queued background runs, then close the checkpoint database connection (idempotent)."""
+        self._pool.shutdown(wait=True)
         self._conn.close()
 
     def __enter__(self) -> OrchestratedRunService:

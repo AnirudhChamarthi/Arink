@@ -42,7 +42,7 @@ def three_issuers(as_of=dt.date(2020, 6, 30), with_short=True) -> ClimatePortfol
                        scope1=20, scope2=10, data_quality=1, emissions_year=2019),
     ]
     if with_short:
-        hs.append(ClimateHolding(issuer="S", sector="energy", market_value=-250, evic=100, revenue=1e6,
+        hs.append(ClimateHolding(issuer="S", sector="energy", market_value=-250, evic=300, revenue=1e6,
                                  scope1=900, scope2=100, data_quality=1))
     return ClimatePortfolio(name="three", as_of=as_of, synthetic=True, holdings=hs)
 
@@ -142,7 +142,7 @@ def test_loss_monotone_in_price_path(scenario):
 
 def test_cap_at_minus_100_percent():
     p = ClimatePortfolio(name="cap", as_of=dt.date(2026, 1, 1), synthetic=True, holdings=[
-        ClimateHolding(issuer="X", sector="utilities", market_value=50, evic=10, revenue=1e6,
+        ClimateHolding(issuer="X", sector="utilities", market_value=50, evic=50, revenue=1e6,
                        scope1=1e6, scope2=0, data_quality=1)])
     out = run_transition(p, {"price_path": "high", "n_sims": 300}, 0)
     for k in ("loss_pct", "loss_p05", "loss_p95"):
@@ -310,3 +310,27 @@ def test_trace_contains_required_steps():
     assert {"sector", "emissions_tco2e", "source", "sigma", "pass_through", "pv_cost", "shock",
             "central_loss"} <= set(row)
     assert any("ILLUSTRATIVE" in a for a in out.traces[0].assumptions)
+
+
+def test_exclude_without_any_emissions_reports_insufficient_data():
+    """missing_data='exclude' with no long holding carrying scope 1+2 must not read as 'low' exposure."""
+    hs = [
+        ClimateHolding(issuer="A", sector="energy", market_value=100, evic=1000, revenue=2e6,
+                       scope1=None, scope2=None, data_quality=1, emissions_year=2019),
+        ClimateHolding(issuer="B", sector="utilities", market_value=200, evic=800, revenue=1e6,
+                       scope1=5, scope2=None, data_quality=1, emissions_year=2019),
+    ]
+    ds = ClimatePortfolio(name="no-emissions", as_of=dt.date(2020, 6, 30), synthetic=True, holdings=hs)
+    out = run_transition(ds, {"missing_data": "exclude"}, 0)
+    assert out.labels["exposure_level"] == "insufficient_data"
+    assert any("insufficient_data" in w for w in out.warnings)
+    assert out.metrics["estimated_share"].value == 0.0
+    assert out.metrics["waci"].value == 0.0
+    assert "exposure_level = insufficient_data" in _step(out, "loss_pct").substitution
+    assert check_output(SPEC, out) == []
+
+
+def test_exclude_with_some_emissions_keeps_computed_exposure_level():
+    out = run_transition(three_issuers(), {"missing_data": "exclude"}, 0)
+    assert out.labels["exposure_level"] in {"low", "moderate", "high"}
+    assert not any("insufficient_data" in w for w in out.warnings)

@@ -50,7 +50,7 @@ def _too_big_balance_sheet() -> dict:
 def _too_many_holdings() -> dict:
     ds = fake_dataset(Q3)
     h = ClimateHolding(issuer="X", sector="energy", market_value=1, evic=1, revenue=1)
-    return ds.model_copy(update={"holdings": [h] * (L["max_holdings"] + 1)}).model_dump(mode="json")
+    return ds.model_copy(update={"holdings": [h.model_copy(update={"issuer": f"X{i}"}) for i in range(L["max_holdings"] + 1)]}).model_dump(mode="json")
 
 
 def _assert_limit(result, name: str) -> None:

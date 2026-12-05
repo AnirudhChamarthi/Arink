@@ -20,6 +20,7 @@ import math
 from typing import Any
 
 from riskbot.contract.types import TableCell, Trace, TraceStep, Unit
+from riskbot.mcp_server.escape import md_code, md_text, safe_formula
 
 __all__ = ["format_number", "render_trace", "render_table"]
 
@@ -47,7 +48,7 @@ def _cell(value: TableCell) -> str:
         return ""
     if isinstance(value, (bool, int, float)):
         return format_number(value)
-    return str(value).replace("|", r"\|").replace("\n", " ")
+    return md_text(value)
 
 
 def render_table(rows: list[dict[str, TableCell]]) -> str:
@@ -73,18 +74,18 @@ def _unit(unit: Unit | None) -> str:
 
 
 def _render_step(index: int, step: TraceStep) -> list[str]:
-    lines = [f"### {index}. {step.title}", "", f"Step id: `{step.id}`", ""]
-    formula = step.formula.strip()
+    lines = [f"### {index}. {md_text(step.title)}", "", f"Step id: {md_code(step.id)}", ""]
+    formula = safe_formula(step.formula)
     if formula:
         lines += ["$$", formula, "$$", ""]
-    if step.substitution.strip():
-        lines += [f"**Substitution:** {step.substitution.strip()}", ""]
+    if md_text(step.substitution):
+        lines += [f"**Substitution:** {md_text(step.substitution)}", ""]
     if step.value is not None:
         lines += [f"**Value:** {format_number(step.value)}{_unit(step.unit)}", ""]
     if step.table:
         lines += [render_table(step.table), ""]
-    if step.note.strip():
-        lines += [f"_Note:_ {step.note.strip()}", ""]
+    if md_text(step.note):
+        lines += [f"_Note:_ {md_text(step.note)}", ""]
     return lines
 
 
@@ -98,28 +99,28 @@ def _json_inline(value: Any) -> str:
 def render_trace(trace: Trace) -> str:
     """Render a trace as a self-contained Markdown document."""
     lines: list[str] = [
-        f"# {trace.title}",
+        f"# {md_text(trace.title)}",
         "",
-        f"- Trace id: `{trace.trace_id}`",
-        f"- Model: `{trace.model_id}`",
+        f"- Trace id: {md_code(trace.trace_id)}",
+        f"- Model: {md_code(trace.model_id)}",
         "",
         "## Assumptions",
         "",
     ]
-    lines += [f"- {a}" for a in trace.assumptions] or ["- (none stated)"]
+    lines += [f"- {md_text(a)}" for a in trace.assumptions] or ["- (none stated)"]
     lines.append("")
     if trace.inputs:
         lines += ["## Inputs", ""]
-        lines += [f"- `{k}`: `{_json_inline(v)}`" for k, v in trace.inputs.items()]
+        lines += [f"- {md_code(k)}: {md_code(_json_inline(v))}" for k, v in trace.inputs.items()]
         lines.append("")
     lines += ["## Steps", ""]
     for i, step in enumerate(trace.steps, start=1):
         lines += _render_step(i, step)
     if trace.result:
         lines += ["## Result", "", "| Name | Value |", "| --- | --- |"]
-        lines += [f"| `{k}` | {format_number(v)} |" for k, v in trace.result.items()]
+        lines += [f"| {md_code(k)} | {format_number(v)} |" for k, v in trace.result.items()]
         lines.append("")
     lines += ["## Warnings", ""]
-    lines += [f"- {w}" for w in trace.warnings] or ["- None."]
-    lines += ["", "## Input hash", "", f"`{trace.input_hash}`", ""]
+    lines += [f"- {md_text(w)}" for w in trace.warnings] or ["- None."]
+    lines += ["", "## Input hash", "", md_code(trace.input_hash), ""]
     return "\n".join(lines)

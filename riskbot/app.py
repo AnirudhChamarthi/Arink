@@ -84,6 +84,8 @@ def main(argv: list[str] | None = None) -> None:
     api.add_argument("--host", default="127.0.0.1")
     api.add_argument("--port", type=int, default=8000)
     api.add_argument("--db", default=DEFAULT_DB)
+    api.add_argument("--no-auth", action="store_true",
+                     help="disable API authentication (local development only; same as RISKBOT_AUTH=off)")
     mcp = sub.add_parser("mcp", help="serve MCP over stdio")
     mcp.add_argument("--db", default=DEFAULT_DB)
     sub.add_parser("demo", help="run the three questions on sample data")
@@ -93,9 +95,24 @@ def main(argv: list[str] | None = None) -> None:
     if args.cmd == "api":
         import uvicorn
 
-        from riskbot.api import create_app
+        from dataclasses import replace
 
-        uvicorn.run(create_app(build_service(args.db)), host=args.host, port=args.port)
+        from riskbot.api import ApiSettings, ConfigError, create_app
+
+        try:
+            settings = ApiSettings.from_env()
+        except ConfigError as exc:
+            sys.exit(f"error: {exc}")
+        if args.no_auth:
+            settings = replace(settings, auth_enabled=False)
+        if not settings.auth_enabled:
+            print("WARNING: API authentication is OFF. Anyone who can reach this port can start runs and "
+                  "sign off reviews. Use only for local development.", file=sys.stderr)
+        elif not settings.tokens:
+            print("WARNING: authentication is required but RISKBOT_API_TOKENS is empty; every route except "
+                  "/v2/health will return 401. Set tokens ('token:read|run|review') or pass --no-auth.",
+                  file=sys.stderr)
+        uvicorn.run(create_app(build_service(args.db), settings=settings), host=args.host, port=args.port)
     elif args.cmd == "mcp":
         from riskbot.mcp_server import create_server
 

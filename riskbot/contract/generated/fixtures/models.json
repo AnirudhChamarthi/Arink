@@ -653,7 +653,8 @@
       "exposure_level": [
         "low",
         "moderate",
-        "high"
+        "high",
+        "insufficient_data"
       ]
     },
     "method_param": "missing_data",
