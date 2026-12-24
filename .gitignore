@@ -19,6 +19,7 @@ venv/
 steps.md
 step*.md
 prompt.md
+planning/
 
 # .NET
 bin/
@@ -45,3 +46,10 @@ desktop.ini
 
 # Logs
 *.log
+
+# Benchmark raw market data (downloaded locally, never committed)
+benchmarks/data/
+
+# Riskbot v2 local databases
+*.db
+*.db.checkpoints
