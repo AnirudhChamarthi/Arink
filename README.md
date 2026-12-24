@@ -25,7 +25,11 @@ Open <http://localhost:5173>, choose **Use sample dataset** on any question, the
 
 `--no-auth` turns off the API's token check. That is fine on your own machine, because the API only listens on `127.0.0.1` by default. Do not combine it with `--host 0.0.0.0`. To use tokens instead, see [riskbot/api/README.md](riskbot/api/README.md); the web UI does not send tokens yet.
 
-Other entry points:
+### Settings (optional)
+
+To keep settings in a file, copy [`.env.example`](.env.example) to `.env` in the repository root. For example, `RISKBOT_AUTH=off` there replaces `--no-auth`. `.env` is gitignored, so your values stay on your machine.
+
+### Other ways to run it
 
 ```bash
 python -m riskbot.app demo      # all three questions in the terminal, no web UI needed

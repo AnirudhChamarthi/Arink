@@ -257,7 +257,7 @@ A synthetic long/short equity book (`synthetic=True`):
 * The FHS bootstrap leaves out GARCH parameter uncertainty (§4). Block bootstrap intervals for
   tail quantiles from 250 points are themselves imprecise.
 * The backtest window is fixed at 250 days, so the backtest figures are the same for `window_days` 250 and
-  750.
+  750 (`CONTRACT_REQUESTS.md` §2).
 * Ledoit-Wolf shrinks to constant correlation, which is not suitable for books with strong sector blocks.
 
 ## References

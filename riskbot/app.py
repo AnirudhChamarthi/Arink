@@ -13,12 +13,21 @@ from __future__ import annotations
 import argparse
 import os
 import sys
+from pathlib import Path
 from typing import Any
 
 from riskbot.contract.ports import RunService
 from riskbot.contract.types import QuestionId
 
-DEFAULT_DB = os.environ.get("RISKBOT_DB", "riskbot-v2.db")
+DEFAULT_DB = "riskbot-v2.db"
+ENV_FILE = Path(__file__).resolve().parents[1] / ".env"
+
+
+def load_env(path: Path = ENV_FILE) -> None:
+    """Load settings from the repository's ``.env`` if present. Variables already set take precedence."""
+    from dotenv import load_dotenv
+
+    load_dotenv(path, override=False)
 
 
 def build_registry() -> Any:
@@ -78,16 +87,18 @@ def _demo(service: RunService) -> None:
 
 
 def main(argv: list[str] | None = None) -> None:
+    load_env()
+    default_db = os.environ.get("RISKBOT_DB") or DEFAULT_DB
     ap = argparse.ArgumentParser(prog="python -m riskbot.app")
     sub = ap.add_subparsers(dest="cmd", required=True)
     api = sub.add_parser("api", help="serve the REST API")
     api.add_argument("--host", default="127.0.0.1")
     api.add_argument("--port", type=int, default=8000)
-    api.add_argument("--db", default=DEFAULT_DB)
+    api.add_argument("--db", default=default_db)
     api.add_argument("--no-auth", action="store_true",
                      help="disable API authentication (local development only; same as RISKBOT_AUTH=off)")
     mcp = sub.add_parser("mcp", help="serve MCP over stdio")
-    mcp.add_argument("--db", default=DEFAULT_DB)
+    mcp.add_argument("--db", default=default_db)
     sub.add_parser("demo", help="run the three questions on sample data")
     sub.add_parser("export", help="regenerate contract schemas and fixtures")
     args = ap.parse_args(argv)
