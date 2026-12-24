@@ -23,6 +23,8 @@
         },
         "currency": {
           "default": "USD",
+          "maxLength": 64,
+          "minLength": 1,
           "title": "Currency",
           "type": "string"
         },
@@ -43,6 +45,7 @@
                 "type": "integer"
               },
               {
+                "maxLength": 200,
                 "type": "string"
               },
               {
@@ -51,6 +54,10 @@
             ]
           },
           "description": "Qualitative evidence, e.g. {'cro_vacancy_months': 8, 'hedges_reduced_last_year': True}.",
+          "propertyNames": {
+            "maxLength": 64,
+            "minLength": 1
+          },
           "title": "Governance",
           "type": "object"
         },
@@ -77,6 +84,7 @@
           "type": "array"
         },
         "name": {
+          "maxLength": 200,
           "title": "Name",
           "type": "string"
         },
@@ -160,6 +168,8 @@
           "title": "Hqla Level"
         },
         "id": {
+          "maxLength": 64,
+          "minLength": 1,
           "title": "Id",
           "type": "string"
         },
@@ -181,6 +191,7 @@
           "type": "number"
         },
         "maturity_years": {
+          "maximum": 100,
           "minimum": 0,
           "title": "Maturity Years",
           "type": "number"
@@ -200,6 +211,7 @@
         },
         "repricing_years": {
           "description": "Time to next rate reset; equals maturity for fixed rate.",
+          "maximum": 100,
           "minimum": 0,
           "title": "Repricing Years",
           "type": "number"
@@ -223,6 +235,7 @@
         "controversy_flags": {
           "default": [],
           "items": {
+            "maxLength": 200,
             "type": "string"
           },
           "title": "Controversy Flags",
@@ -258,6 +271,8 @@
         "emissions_year": {
           "anyOf": [
             {
+              "maximum": 2100,
+              "minimum": 1900,
               "type": "integer"
             },
             {
@@ -276,12 +291,14 @@
         "exclusion_flags": {
           "default": [],
           "items": {
+            "maxLength": 200,
             "type": "string"
           },
           "title": "Exclusion Flags",
           "type": "array"
         },
         "issuer": {
+          "maxLength": 200,
           "title": "Issuer",
           "type": "string"
         },
@@ -336,6 +353,7 @@
           "title": "Scope3"
         },
         "sector": {
+          "maxLength": 200,
           "title": "Sector",
           "type": "string"
         }
@@ -360,6 +378,8 @@
         },
         "currency": {
           "default": "USD",
+          "maxLength": 64,
+          "minLength": 1,
           "title": "Currency",
           "type": "string"
         },
@@ -378,6 +398,7 @@
           "type": "string"
         },
         "name": {
+          "maxLength": 200,
           "title": "Name",
           "type": "string"
         },
@@ -437,6 +458,8 @@
           "type": "number"
         },
         "segment": {
+          "maxLength": 64,
+          "minLength": 1,
           "title": "Segment",
           "type": "string"
         }
@@ -532,6 +555,8 @@
           "type": "number"
         },
         "segment": {
+          "maxLength": 64,
+          "minLength": 1,
           "title": "Segment",
           "type": "string"
         }
@@ -556,6 +581,8 @@
         },
         "base_currency": {
           "default": "USD",
+          "maxLength": 64,
+          "minLength": 1,
           "title": "Base Currency",
           "type": "string"
         },
@@ -574,7 +601,19 @@
           "title": "Kind",
           "type": "string"
         },
+        "missing": {
+          "additionalProperties": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array"
+          },
+          "description": "Explicit mask of unobserved returns: ticker -> indices into `dates`. The value stored in `returns` at a masked index is a placeholder (use 0.0) and must be ignored; q1.data_quality reports masked entries and the VaR models drop those dates. This is the only way to express a missing value.",
+          "title": "Missing",
+          "type": "object"
+        },
         "name": {
+          "maxLength": 200,
           "title": "Name",
           "type": "string"
         },
@@ -589,18 +628,11 @@
         "returns": {
           "additionalProperties": {
             "items": {
-              "anyOf": [
-                {
-                  "type": "number"
-                },
-                {
-                  "type": "null"
-                }
-              ]
+              "type": "number"
             },
             "type": "array"
           },
-          "description": "Daily simple returns per ticker, aligned with `dates`; None marks a missing value.",
+          "description": "Daily simple returns per ticker, aligned with `dates`. Null/None entries are rejected (contract 2.2.0): a client that serialises NaN as null must not pass it off as data. Every value must be >= -1 (a simple return cannot lose more than 100%).",
           "title": "Returns",
           "type": "object"
         },
@@ -638,6 +670,8 @@
         },
         "currency": {
           "default": "USD",
+          "maxLength": 64,
+          "minLength": 1,
           "title": "Currency",
           "type": "string"
         },
@@ -654,6 +688,7 @@
         "sector": {
           "anyOf": [
             {
+              "maxLength": 200,
               "type": "string"
             },
             {
@@ -664,6 +699,8 @@
           "title": "Sector"
         },
         "ticker": {
+          "maxLength": 64,
+          "minLength": 1,
           "title": "Ticker",
           "type": "string"
         }
@@ -725,11 +762,14 @@
           "type": "number"
         },
         "id": {
+          "maxLength": 64,
+          "minLength": 1,
           "title": "Id",
           "type": "string"
         },
         "maturity_years": {
           "exclusiveMinimum": 0,
+          "maximum": 100,
           "title": "Maturity Years",
           "type": "number"
         },
@@ -762,10 +802,13 @@
           "type": "number"
         },
         "id": {
+          "maxLength": 64,
+          "minLength": 1,
           "title": "Id",
           "type": "string"
         },
         "maturity_days": {
+          "maximum": 36500,
           "minimum": 0,
           "title": "Maturity Days",
           "type": "integer"
@@ -826,6 +869,8 @@
     },
     "seed": {
       "default": 20261123,
+      "maximum": 9223372036854775807,
+      "minimum": 0,
       "title": "Seed",
       "type": "integer"
     },

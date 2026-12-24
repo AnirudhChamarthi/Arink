@@ -206,6 +206,7 @@ export const MarketDataset = object<T.MarketDataset>("MarketDataset", {
   positions: arrayOf(MarketPosition),
   dates: arrayOf(str),
   returns: record(arrayOf(nullable(num))),
+  missing: withDefault(record(arrayOf(num)), {}),
 });
 
 export const BsAsset = object<T.BsAsset>("BsAsset", {

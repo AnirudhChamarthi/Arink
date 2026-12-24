@@ -34,37 +34,37 @@
     "method_spread": {},
     "metric_ranges": {
       "es": {
-        "max": 0.057824,
-        "median": 0.034123,
-        "min": 0.012499,
+        "max": 0.059852,
+        "median": 0.0293,
+        "min": 0.014846,
         "n": 24,
         "unit": "fraction_of_gross"
       },
       "es_amount": {
-        "max": 0.059824,
-        "median": 0.036123,
-        "min": 0.014499,
+        "max": 0.061852,
+        "median": 0.0313,
+        "min": 0.016846,
         "n": 24,
         "unit": "currency"
       },
       "gross_exposure": {
-        "max": 0.060824,
-        "median": 0.037123,
-        "min": 0.015499,
+        "max": 0.062852,
+        "median": 0.0323,
+        "min": 0.017846,
         "n": 24,
         "unit": "currency"
       },
       "var": {
-        "max": 0.056824,
-        "median": 0.033123,
-        "min": 0.011499,
+        "max": 0.058852,
+        "median": 0.0283,
+        "min": 0.013846,
         "n": 24,
         "unit": "fraction_of_gross"
       },
       "var_amount": {
-        "max": 0.058824,
-        "median": 0.035123,
-        "min": 0.013499,
+        "max": 0.060852,
+        "median": 0.0303,
+        "min": 0.015846,
         "n": 24,
         "unit": "currency"
       }
@@ -114,7 +114,7 @@
     "created_at": "2026-11-24T12:00:00Z",
     "dataset_name": "fake book",
     "error": null,
-    "input_hash": "2c77c1c84319ea353a8e95908b0245bc7b4d7ae5a1c2120860881f9c0b68b35b",
+    "input_hash": "2926bed661f30c3d2d20c55d68e028fbe22d4c9c6da0200d2f914cf5b2b0a94d",
     "n_variations": 25,
     "question": "q1_market",
     "run_id": "run-0001",
@@ -129,39 +129,39 @@
       "output": {
         "findings": [],
         "labels": {
-          "backtest_verdict": "fail",
+          "backtest_verdict": "pass",
           "basel_zone": "green"
         },
         "metrics": {
           "es": {
-            "trace_id": "q1.var-d459a02db940",
+            "trace_id": "q1.var-5db1b8866efa",
             "trace_step": "es",
             "unit": "fraction_of_gross",
-            "value": 0.052475
+            "value": 0.0293
           },
           "es_amount": {
-            "trace_id": "q1.var-d459a02db940",
+            "trace_id": "q1.var-5db1b8866efa",
             "trace_step": "es_amount",
             "unit": "currency",
-            "value": 0.054475
+            "value": 0.0313
           },
           "gross_exposure": {
-            "trace_id": "q1.var-d459a02db940",
+            "trace_id": "q1.var-5db1b8866efa",
             "trace_step": "gross_exposure",
             "unit": "currency",
-            "value": 0.055475
+            "value": 0.0323
           },
           "var": {
-            "trace_id": "q1.var-d459a02db940",
+            "trace_id": "q1.var-5db1b8866efa",
             "trace_step": "var",
             "unit": "fraction_of_gross",
-            "value": 0.051475
+            "value": 0.0283
           },
           "var_amount": {
-            "trace_id": "q1.var-d459a02db940",
+            "trace_id": "q1.var-5db1b8866efa",
             "trace_step": "var_amount",
             "unit": "currency",
-            "value": 0.053475
+            "value": 0.0303
           }
         },
         "model_id": "q1.var",
@@ -179,7 +179,7 @@
             "assumptions": [
               "Fake model output."
             ],
-            "input_hash": "d459a02db9402b6eb08273d4d7af32f7596d9142fc6b99ea18e4da1b0b5ed986",
+            "input_hash": "5db1b8866efaa13d9e800949053a8e2c213024e3564de1cd3f557c1063c2939e",
             "inputs": {
               "params": {
                 "backtest": true,
@@ -193,66 +193,66 @@
             },
             "model_id": "q1.var",
             "result": {
-              "es": 0.052475,
-              "es_amount": 0.054475,
-              "gross_exposure": 0.055475,
-              "var": 0.051475,
-              "var_amount": 0.053475
+              "es": 0.0293,
+              "es_amount": 0.0313,
+              "gross_exposure": 0.0323,
+              "var": 0.0283,
+              "var_amount": 0.0303
             },
             "steps": [
               {
                 "formula": "\\text{fake}",
                 "id": "var",
                 "note": "",
-                "substitution": "0.051475",
+                "substitution": "0.0283",
                 "table": null,
                 "title": "Value at Risk.",
                 "unit": "fraction_of_gross",
-                "value": 0.051475
+                "value": 0.0283
               },
               {
                 "formula": "\\text{fake}",
                 "id": "es",
                 "note": "",
-                "substitution": "0.052475",
+                "substitution": "0.0293",
                 "table": null,
                 "title": "Expected shortfall.",
                 "unit": "fraction_of_gross",
-                "value": 0.052475
+                "value": 0.0293
               },
               {
                 "formula": "\\text{fake}",
                 "id": "var_amount",
                 "note": "",
-                "substitution": "0.053475",
+                "substitution": "0.0303",
                 "table": null,
                 "title": "VaR x gross exposure.",
                 "unit": "currency",
-                "value": 0.053475
+                "value": 0.0303
               },
               {
                 "formula": "\\text{fake}",
                 "id": "es_amount",
                 "note": "",
-                "substitution": "0.054475",
+                "substitution": "0.0313",
                 "table": null,
                 "title": "ES x gross exposure.",
                 "unit": "currency",
-                "value": 0.054475
+                "value": 0.0313
               },
               {
                 "formula": "\\text{fake}",
                 "id": "gross_exposure",
                 "note": "",
-                "substitution": "0.055475",
+                "substitution": "0.0323",
                 "table": null,
                 "title": "Sum of |market value|.",
                 "unit": "currency",
-                "value": 0.055475
+                "value": 0.0323
               }
             ],
             "title": "FAKE Portfolio VaR and expected shortfall",
-            "trace_id": "q1.var-d459a02db940",
+            "trace_id": "q1.var-5db1b8866efa",
             "warnings": []
           }
         ],
@@ -281,39 +281,39 @@
       "output": {
         "findings": [],
         "labels": {
-          "backtest_verdict": "pass",
+          "backtest_verdict": "fail",
           "basel_zone": "green"
         },
         "metrics": {
           "es": {
-            "trace_id": "q1.var-55e4cbf84b2d",
+            "trace_id": "q1.var-ae71be8a331e",
             "trace_step": "es",
             "unit": "fraction_of_gross",
-            "value": 0.027776
+            "value": 0.045071
           },
           "es_amount": {
-            "trace_id": "q1.var-55e4cbf84b2d",
+            "trace_id": "q1.var-ae71be8a331e",
             "trace_step": "es_amount",
             "unit": "currency",
-            "value": 0.029776
+            "value": 0.047071
           },
           "gross_exposure": {
-            "trace_id": "q1.var-55e4cbf84b2d",
+            "trace_id": "q1.var-ae71be8a331e",
             "trace_step": "gross_exposure",
             "unit": "currency",
-            "value": 0.030776
+            "value": 0.048071
           },
           "var": {
-            "trace_id": "q1.var-55e4cbf84b2d",
+            "trace_id": "q1.var-ae71be8a331e",
             "trace_step": "var",
             "unit": "fraction_of_gross",
-            "value": 0.026776
+            "value": 0.044071
           },
           "var_amount": {
-            "trace_id": "q1.var-55e4cbf84b2d",
+            "trace_id": "q1.var-ae71be8a331e",
             "trace_step": "var_amount",
             "unit": "currency",
-            "value": 0.028776
+            "value": 0.046071
           }
         },
         "model_id": "q1.var",
@@ -331,7 +331,7 @@
             "assumptions": [
               "Fake model output."
             ],
-            "input_hash": "55e4cbf84b2d9260cbec2efe32de142f2910c0f5dc096787a4a36578eda17945",
+            "input_hash": "ae71be8a331ec006d48b60885c845e2d06c27533e3193d3999c8a97570058957",
             "inputs": {
               "params": {
                 "backtest": true,
@@ -345,66 +345,66 @@
             },
             "model_id": "q1.var",
             "result": {
-              "es": 0.027776,
-              "es_amount": 0.029776,
-              "gross_exposure": 0.030776,
-              "var": 0.026776,
-              "var_amount": 0.028776
+              "es": 0.045071,
+              "es_amount": 0.047071,
+              "gross_exposure": 0.048071,
+              "var": 0.044071,
+              "var_amount": 0.046071
             },
             "steps": [
               {
                 "formula": "\\text{fake}",
                 "id": "var",
                 "note": "",
-                "substitution": "0.026776",
+                "substitution": "0.044071",
                 "table": null,
                 "title": "Value at Risk.",
                 "unit": "fraction_of_gross",
-                "value": 0.026776
+                "value": 0.044071
               },
               {
                 "formula": "\\text{fake}",
                 "id": "es",
                 "note": "",
-                "substitution": "0.027776",
+                "substitution": "0.045071",
                 "table": null,
                 "title": "Expected shortfall.",
                 "unit": "fraction_of_gross",
-                "value": 0.027776
+                "value": 0.045071
               },
               {
                 "formula": "\\text{fake}",
                 "id": "var_amount",
                 "note": "",
-                "substitution": "0.028776",
+                "substitution": "0.046071",
                 "table": null,
                 "title": "VaR x gross exposure.",
                 "unit": "currency",
-                "value": 0.028776
+                "value": 0.046071
               },
               {
                 "formula": "\\text{fake}",
                 "id": "es_amount",
                 "note": "",
-                "substitution": "0.029776",
+                "substitution": "0.047071",
                 "table": null,
                 "title": "ES x gross exposure.",
                 "unit": "currency",
-                "value": 0.029776
+                "value": 0.047071
               },
               {
                 "formula": "\\text{fake}",
                 "id": "gross_exposure",
                 "note": "",
-                "substitution": "0.030776",
+                "substitution": "0.048071",
                 "table": null,
                 "title": "Sum of |market value|.",
                 "unit": "currency",
-                "value": 0.030776
+                "value": 0.048071
               }
             ],
             "title": "FAKE Portfolio VaR and expected shortfall",
-            "trace_id": "q1.var-55e4cbf84b2d",
+            "trace_id": "q1.var-ae71be8a331e",
             "warnings": []
           }
         ],
@@ -433,39 +433,39 @@
       "output": {
         "findings": [],
         "labels": {
-          "backtest_verdict": "fail",
+          "backtest_verdict": "pass",
           "basel_zone": "green"
         },
         "metrics": {
           "es": {
-            "trace_id": "q1.var-a4adf9493ef1",
+            "trace_id": "q1.var-672018f69be9",
             "trace_step": "es",
             "unit": "fraction_of_gross",
-            "value": 0.043164
+            "value": 0.031142
           },
           "es_amount": {
-            "trace_id": "q1.var-a4adf9493ef1",
+            "trace_id": "q1.var-672018f69be9",
             "trace_step": "es_amount",
             "unit": "currency",
-            "value": 0.045164
+            "value": 0.033142
           },
           "gross_exposure": {
-            "trace_id": "q1.var-a4adf9493ef1",
+            "trace_id": "q1.var-672018f69be9",
             "trace_step": "gross_exposure",
             "unit": "currency",
-            "value": 0.046164
+            "value": 0.034142
           },
           "var": {
-            "trace_id": "q1.var-a4adf9493ef1",
+            "trace_id": "q1.var-672018f69be9",
             "trace_step": "var",
             "unit": "fraction_of_gross",
-            "value": 0.042164
+            "value": 0.030142
           },
           "var_amount": {
-            "trace_id": "q1.var-a4adf9493ef1",
+            "trace_id": "q1.var-672018f69be9",
             "trace_step": "var_amount",
             "unit": "currency",
-            "value": 0.044164
+            "value": 0.032142
           }
         },
         "model_id": "q1.var",
@@ -483,7 +483,7 @@
             "assumptions": [
               "Fake model output."
             ],
-            "input_hash": "a4adf9493ef1c0d9cb7fdeffcc3d1765c9e4ef604c3664f5a274193feb829005",
+            "input_hash": "672018f69be9975625ebaeae4b8ca3d5970d3c446a1e3821cd6433a958678012",
             "inputs": {
               "params": {
                 "backtest": true,
@@ -497,66 +497,66 @@
             },
             "model_id": "q1.var",
             "result": {
-              "es": 0.043164,
-              "es_amount": 0.045164,
-              "gross_exposure": 0.046164,
-              "var": 0.042164,
-              "var_amount": 0.044164
+              "es": 0.031142,
+              "es_amount": 0.033142,
+              "gross_exposure": 0.034142,
+              "var": 0.030142,
+              "var_amount": 0.032142
             },
             "steps": [
               {
                 "formula": "\\text{fake}",
                 "id": "var",
                 "note": "",
-                "substitution": "0.042164",
+                "substitution": "0.030142",
                 "table": null,
                 "title": "Value at Risk.",
                 "unit": "fraction_of_gross",
-                "value": 0.042164
+                "value": 0.030142
               },
               {
                 "formula": "\\text{fake}",
                 "id": "es",
                 "note": "",
-                "substitution": "0.043164",
+                "substitution": "0.031142",
                 "table": null,
                 "title": "Expected shortfall.",
                 "unit": "fraction_of_gross",
-                "value": 0.043164
+                "value": 0.031142
               },
               {
                 "formula": "\\text{fake}",
                 "id": "var_amount",
                 "note": "",
-                "substitution": "0.044164",
+                "substitution": "0.032142",
                 "table": null,
                 "title": "VaR x gross exposure.",
                 "unit": "currency",
-                "value": 0.044164
+                "value": 0.032142
               },
               {
                 "formula": "\\text{fake}",
                 "id": "es_amount",
                 "note": "",
-                "substitution": "0.045164",
+                "substitution": "0.033142",
                 "table": null,
                 "title": "ES x gross exposure.",
                 "unit": "currency",
-                "value": 0.045164
+                "value": 0.033142
               },
               {
                 "formula": "\\text{fake}",
                 "id": "gross_exposure",
                 "note": "",
-                "substitution": "0.046164",
+                "substitution": "0.034142",
                 "table": null,
                 "title": "Sum of |market value|.",
                 "unit": "currency",
-                "value": 0.046164
+                "value": 0.034142
               }
             ],
             "title": "FAKE Portfolio VaR and expected shortfall",
-            "trace_id": "q1.var-a4adf9493ef1",
+            "trace_id": "q1.var-672018f69be9",
             "warnings": []
           }
         ],
@@ -590,34 +590,34 @@
         },
         "metrics": {
           "es": {
-            "trace_id": "q1.var-07acae90400e",
+            "trace_id": "q1.var-301cdf705090",
             "trace_step": "es",
             "unit": "fraction_of_gross",
-            "value": 0.012499
+            "value": 0.020397
           },
           "es_amount": {
-            "trace_id": "q1.var-07acae90400e",
+            "trace_id": "q1.var-301cdf705090",
             "trace_step": "es_amount",
             "unit": "currency",
-            "value": 0.014499
+            "value": 0.022397
           },
           "gross_exposure": {
-            "trace_id": "q1.var-07acae90400e",
+            "trace_id": "q1.var-301cdf705090",
             "trace_step": "gross_exposure",
             "unit": "currency",
-            "value": 0.015499
+            "value": 0.023397
           },
           "var": {
-            "trace_id": "q1.var-07acae90400e",
+            "trace_id": "q1.var-301cdf705090",
             "trace_step": "var",
             "unit": "fraction_of_gross",
-            "value": 0.011499
+            "value": 0.019397
           },
           "var_amount": {
-            "trace_id": "q1.var-07acae90400e",
+            "trace_id": "q1.var-301cdf705090",
             "trace_step": "var_amount",
             "unit": "currency",
-            "value": 0.013499
+            "value": 0.021397
           }
         },
         "model_id": "q1.var",
@@ -635,7 +635,7 @@
             "assumptions": [
               "Fake model output."
             ],
-            "input_hash": "07acae90400ecdf06daadddfa7a7675d933ae25d8989d98f59dc2106a530ebc6",
+            "input_hash": "301cdf705090aa66e949b5c6e254541af4535ce73b8dba216f7802854a2bdf2f",
             "inputs": {
               "params": {
                 "backtest": true,
@@ -649,66 +649,66 @@
             },
             "model_id": "q1.var",
             "result": {
-              "es": 0.012499,
-              "es_amount": 0.014499,
-              "gross_exposure": 0.015499,
-              "var": 0.011499,
-              "var_amount": 0.013499
+              "es": 0.020397,
+              "es_amount": 0.022397,
+              "gross_exposure": 0.023397,
+              "var": 0.019397,
+              "var_amount": 0.021397
             },
             "steps": [
               {
                 "formula": "\\text{fake}",
                 "id": "var",
                 "note": "",
-                "substitution": "0.011499",
+                "substitution": "0.019397",
                 "table": null,
                 "title": "Value at Risk.",
                 "unit": "fraction_of_gross",
-                "value": 0.011499
+                "value": 0.019397
               },
               {
                 "formula": "\\text{fake}",
                 "id": "es",
                 "note": "",
-                "substitution": "0.012499",
+                "substitution": "0.020397",
                 "table": null,
                 "title": "Expected shortfall.",
                 "unit": "fraction_of_gross",
-                "value": 0.012499
+                "value": 0.020397
               },
               {
                 "formula": "\\text{fake}",
                 "id": "var_amount",
                 "note": "",
-                "substitution": "0.013499",
+                "substitution": "0.021397",
                 "table": null,
                 "title": "VaR x gross exposure.",
                 "unit": "currency",
-                "value": 0.013499
+                "value": 0.021397
               },
               {
                 "formula": "\\text{fake}",
                 "id": "es_amount",
                 "note": "",
-                "substitution": "0.014499",
+                "substitution": "0.022397",
                 "table": null,
                 "title": "ES x gross exposure.",
                 "unit": "currency",
-                "value": 0.014499
+                "value": 0.022397
               },
               {
                 "formula": "\\text{fake}",
                 "id": "gross_exposure",
                 "note": "",
-                "substitution": "0.015499",
+                "substitution": "0.023397",
                 "table": null,
                 "title": "Sum of |market value|.",
                 "unit": "currency",
-                "value": 0.015499
+                "value": 0.023397
               }
             ],
             "title": "FAKE Portfolio VaR and expected shortfall",
-            "trace_id": "q1.var-07acae90400e",
+            "trace_id": "q1.var-301cdf705090",
             "warnings": []
           }
         ],
@@ -737,39 +737,39 @@
       "output": {
         "findings": [],
         "labels": {
-          "backtest_verdict": "fail",
+          "backtest_verdict": "pass",
           "basel_zone": "green"
         },
         "metrics": {
           "es": {
-            "trace_id": "q1.var-a4629aefaad9",
+            "trace_id": "q1.var-7bbca3c7a65f",
             "trace_step": "es",
             "unit": "fraction_of_gross",
-            "value": 0.043106
+            "value": 0.035167
           },
           "es_amount": {
-            "trace_id": "q1.var-a4629aefaad9",
+            "trace_id": "q1.var-7bbca3c7a65f",
             "trace_step": "es_amount",
             "unit": "currency",
-            "value": 0.045106
+            "value": 0.037167
           },
           "gross_exposure": {
-            "trace_id": "q1.var-a4629aefaad9",
+            "trace_id": "q1.var-7bbca3c7a65f",
             "trace_step": "gross_exposure",
             "unit": "currency",
-            "value": 0.046106
+            "value": 0.038167
           },
           "var": {
-            "trace_id": "q1.var-a4629aefaad9",
+            "trace_id": "q1.var-7bbca3c7a65f",
             "trace_step": "var",
             "unit": "fraction_of_gross",
-            "value": 0.042106
+            "value": 0.034167
           },
           "var_amount": {
-            "trace_id": "q1.var-a4629aefaad9",
+            "trace_id": "q1.var-7bbca3c7a65f",
             "trace_step": "var_amount",
             "unit": "currency",
-            "value": 0.044106
+            "value": 0.036167
           }
         },
         "model_id": "q1.var",
@@ -788,7 +788,7 @@
             "assumptions": [
               "Fake model output."
             ],
-            "input_hash": "a4629aefaad9396c1fb609574ef8d8918a9acfa096db1d74a79c4147e4059a82",
+            "input_hash": "7bbca3c7a65f2c9cd69f4616de76563d4ab31c99cbbef589f2c3abff96030589",
             "inputs": {
               "params": {
                 "backtest": true,
@@ -803,66 +803,66 @@
             },
             "model_id": "q1.var",
             "result": {
-              "es": 0.043106,
-              "es_amount": 0.045106,
-              "gross_exposure": 0.046106,
-              "var": 0.042106,
-              "var_amount": 0.044106
+              "es": 0.035167,
+              "es_amount": 0.037167,
+              "gross_exposure": 0.038167,
+              "var": 0.034167,
+              "var_amount": 0.036167
             },
             "steps": [
               {
                 "formula": "\\text{fake}",
                 "id": "var",
                 "note": "",
-                "substitution": "0.042106",
+                "substitution": "0.034167",
                 "table": null,
                 "title": "Value at Risk.",
                 "unit": "fraction_of_gross",
-                "value": 0.042106
+                "value": 0.034167
               },
               {
                 "formula": "\\text{fake}",
                 "id": "es",
                 "note": "",
-                "substitution": "0.043106",
+                "substitution": "0.035167",
                 "table": null,
                 "title": "Expected shortfall.",
                 "unit": "fraction_of_gross",
-                "value": 0.043106
+                "value": 0.035167
               },
               {
                 "formula": "\\text{fake}",
                 "id": "var_amount",
                 "note": "",
-                "substitution": "0.044106",
+                "substitution": "0.036167",
                 "table": null,
                 "title": "VaR x gross exposure.",
                 "unit": "currency",
-                "value": 0.044106
+                "value": 0.036167
               },
               {
                 "formula": "\\text{fake}",
                 "id": "es_amount",
                 "note": "",
-                "substitution": "0.045106",
+                "substitution": "0.037167",
                 "table": null,
                 "title": "ES x gross exposure.",
                 "unit": "currency",
-                "value": 0.045106
+                "value": 0.037167
               },
               {
                 "formula": "\\text{fake}",
                 "id": "gross_exposure",
                 "note": "",
-                "substitution": "0.046106",
+                "substitution": "0.038167",
                 "table": null,
                 "title": "Sum of |market value|.",
                 "unit": "currency",
-                "value": 0.046106
+                "value": 0.038167
               }
             ],
             "title": "FAKE Portfolio VaR and expected shortfall",
-            "trace_id": "q1.var-a4629aefaad9",
+            "trace_id": "q1.var-7bbca3c7a65f",
             "warnings": []
           }
         ],
@@ -891,39 +891,39 @@
       "output": {
         "findings": [],
         "labels": {
-          "backtest_verdict": "fail",
+          "backtest_verdict": "pass",
           "basel_zone": "green"
         },
         "metrics": {
           "es": {
-            "trace_id": "q1.var-90ae742dce1f",
+            "trace_id": "q1.var-235a65a05170",
             "trace_step": "es",
             "unit": "fraction_of_gross",
-            "value": 0.039258
+            "value": 0.017905
           },
           "es_amount": {
-            "trace_id": "q1.var-90ae742dce1f",
+            "trace_id": "q1.var-235a65a05170",
             "trace_step": "es_amount",
             "unit": "currency",
-            "value": 0.041258
+            "value": 0.019905
           },
           "gross_exposure": {
-            "trace_id": "q1.var-90ae742dce1f",
+            "trace_id": "q1.var-235a65a05170",
             "trace_step": "gross_exposure",
             "unit": "currency",
-            "value": 0.042258
+            "value": 0.020905
           },
           "var": {
-            "trace_id": "q1.var-90ae742dce1f",
+            "trace_id": "q1.var-235a65a05170",
             "trace_step": "var",
             "unit": "fraction_of_gross",
-            "value": 0.038258
+            "value": 0.016905
           },
           "var_amount": {
-            "trace_id": "q1.var-90ae742dce1f",
+            "trace_id": "q1.var-235a65a05170",
             "trace_step": "var_amount",
             "unit": "currency",
-            "value": 0.040258
+            "value": 0.018905
           }
         },
         "model_id": "q1.var",
@@ -942,7 +942,7 @@
             "assumptions": [
               "Fake model output."
             ],
-            "input_hash": "90ae742dce1faacef39c1d56c753eea1c98a9581dda8d25a71991c04272f1600",
+            "input_hash": "235a65a051708d812b0deffaff276b14a7a989f8993ace0430bb0e2b0bc75d7c",
             "inputs": {
               "params": {
                 "backtest": true,
@@ -957,66 +957,66 @@
             },
             "model_id": "q1.var",
             "result": {
-              "es": 0.039258,
-              "es_amount": 0.041258,
-              "gross_exposure": 0.042258,
-              "var": 0.038258,
-              "var_amount": 0.040258
+              "es": 0.017905,
+              "es_amount": 0.019905,
+              "gross_exposure": 0.020905,
+              "var": 0.016905,
+              "var_amount": 0.018905
             },
             "steps": [
               {
                 "formula": "\\text{fake}",
                 "id": "var",
                 "note": "",
-                "substitution": "0.038258",
+                "substitution": "0.016905",
                 "table": null,
                 "title": "Value at Risk.",
                 "unit": "fraction_of_gross",
-                "value": 0.038258
+                "value": 0.016905
               },
               {
                 "formula": "\\text{fake}",
                 "id": "es",
                 "note": "",
-                "substitution": "0.039258",
+                "substitution": "0.017905",
                 "table": null,
                 "title": "Expected shortfall.",
                 "unit": "fraction_of_gross",
-                "value": 0.039258
+                "value": 0.017905
               },
               {
                 "formula": "\\text{fake}",
                 "id": "var_amount",
                 "note": "",
-                "substitution": "0.040258",
+                "substitution": "0.018905",
                 "table": null,
                 "title": "VaR x gross exposure.",
                 "unit": "currency",
-                "value": 0.040258
+                "value": 0.018905
               },
               {
                 "formula": "\\text{fake}",
                 "id": "es_amount",
                 "note": "",
-                "substitution": "0.041258",
+                "substitution": "0.019905",
                 "table": null,
                 "title": "ES x gross exposure.",
                 "unit": "currency",
-                "value": 0.041258
+                "value": 0.019905
               },
               {
                 "formula": "\\text{fake}",
                 "id": "gross_exposure",
                 "note": "",
-                "substitution": "0.042258",
+                "substitution": "0.020905",
                 "table": null,
                 "title": "Sum of |market value|.",
                 "unit": "currency",
-                "value": 0.042258
+                "value": 0.020905
               }
             ],
             "title": "FAKE Portfolio VaR and expected shortfall",
-            "trace_id": "q1.var-90ae742dce1f",
+            "trace_id": "q1.var-235a65a05170",
             "warnings": []
           }
         ],
@@ -1050,34 +1050,34 @@
         },
         "metrics": {
           "es": {
-            "trace_id": "q1.var-170b9c7267cc",
+            "trace_id": "q1.var-4db1a468dfee",
             "trace_step": "es",
             "unit": "fraction_of_gross",
-            "value": 0.015501
+            "value": 0.026175
           },
           "es_amount": {
-            "trace_id": "q1.var-170b9c7267cc",
+            "trace_id": "q1.var-4db1a468dfee",
             "trace_step": "es_amount",
             "unit": "currency",
-            "value": 0.017501
+            "value": 0.028175
           },
           "gross_exposure": {
-            "trace_id": "q1.var-170b9c7267cc",
+            "trace_id": "q1.var-4db1a468dfee",
             "trace_step": "gross_exposure",
             "unit": "currency",
-            "value": 0.018501
+            "value": 0.029175
           },
           "var": {
-            "trace_id": "q1.var-170b9c7267cc",
+            "trace_id": "q1.var-4db1a468dfee",
             "trace_step": "var",
             "unit": "fraction_of_gross",
-            "value": 0.014501
+            "value": 0.025175
           },
           "var_amount": {
-            "trace_id": "q1.var-170b9c7267cc",
+            "trace_id": "q1.var-4db1a468dfee",
             "trace_step": "var_amount",
             "unit": "currency",
-            "value": 0.016501
+            "value": 0.027175
           }
         },
         "model_id": "q1.var",
@@ -1096,7 +1096,7 @@
             "assumptions": [
               "Fake model output."
             ],
-            "input_hash": "170b9c7267cc183f6b5f4807f92b58de45a67c0ea831ebb2612b818972a5978e",
+            "input_hash": "4db1a468dfee3a9a2e7ada080536ffe086f4827a83f5e95e3d68cd301ce19c53",
             "inputs": {
               "params": {
                 "backtest": true,
@@ -1111,66 +1111,66 @@
             },
             "model_id": "q1.var",
             "result": {
-              "es": 0.015501,
-              "es_amount": 0.017501,
-              "gross_exposure": 0.018501,
-              "var": 0.014501,
-              "var_amount": 0.016501
+              "es": 0.026175,
+              "es_amount": 0.028175,
+              "gross_exposure": 0.029175,
+              "var": 0.025175,
+              "var_amount": 0.027175
             },
             "steps": [
               {
                 "formula": "\\text{fake}",
                 "id": "var",
                 "note": "",
-                "substitution": "0.014501",
+                "substitution": "0.025175",
                 "table": null,
                 "title": "Value at Risk.",
                 "unit": "fraction_of_gross",
-                "value": 0.014501
+                "value": 0.025175
               },
               {
                 "formula": "\\text{fake}",
                 "id": "es",
                 "note": "",
-                "substitution": "0.015501",
+                "substitution": "0.026175",
                 "table": null,
                 "title": "Expected shortfall.",
                 "unit": "fraction_of_gross",
-                "value": 0.015501
+                "value": 0.026175
               },
               {
                 "formula": "\\text{fake}",
                 "id": "var_amount",
                 "note": "",
-                "substitution": "0.016501",
+                "substitution": "0.027175",
                 "table": null,
                 "title": "VaR x gross exposure.",
                 "unit": "currency",
-                "value": 0.016501
+                "value": 0.027175
               },
               {
                 "formula": "\\text{fake}",
                 "id": "es_amount",
                 "note": "",
-                "substitution": "0.017501",
+                "substitution": "0.028175",
                 "table": null,
                 "title": "ES x gross exposure.",
                 "unit": "currency",
-                "value": 0.017501
+                "value": 0.028175
               },
               {
                 "formula": "\\text{fake}",
                 "id": "gross_exposure",
                 "note": "",
-                "substitution": "0.018501",
+                "substitution": "0.029175",
                 "table": null,
                 "title": "Sum of |market value|.",
                 "unit": "currency",
-                "value": 0.018501
+                "value": 0.029175
               }
             ],
             "title": "FAKE Portfolio VaR and expected shortfall",
-            "trace_id": "q1.var-170b9c7267cc",
+            "trace_id": "q1.var-4db1a468dfee",
             "warnings": []
           }
         ],
@@ -1199,39 +1199,39 @@
       "output": {
         "findings": [],
         "labels": {
-          "backtest_verdict": "pass",
+          "backtest_verdict": "fail",
           "basel_zone": "green"
         },
         "metrics": {
           "es": {
-            "trace_id": "q1.var-69bf686f6a4f",
+            "trace_id": "q1.var-a94e13dbacef",
             "trace_step": "es",
             "unit": "fraction_of_gross",
-            "value": 0.031654
+            "value": 0.044067
           },
           "es_amount": {
-            "trace_id": "q1.var-69bf686f6a4f",
+            "trace_id": "q1.var-a94e13dbacef",
             "trace_step": "es_amount",
             "unit": "currency",
-            "value": 0.033654
+            "value": 0.046067
           },
           "gross_exposure": {
-            "trace_id": "q1.var-69bf686f6a4f",
+            "trace_id": "q1.var-a94e13dbacef",
             "trace_step": "gross_exposure",
             "unit": "currency",
-            "value": 0.034654
+            "value": 0.047067
           },
           "var": {
-            "trace_id": "q1.var-69bf686f6a4f",
+            "trace_id": "q1.var-a94e13dbacef",
             "trace_step": "var",
             "unit": "fraction_of_gross",
-            "value": 0.030654
+            "value": 0.043067
           },
           "var_amount": {
-            "trace_id": "q1.var-69bf686f6a4f",
+            "trace_id": "q1.var-a94e13dbacef",
             "trace_step": "var_amount",
             "unit": "currency",
-            "value": 0.032654
+            "value": 0.045067
           }
         },
         "model_id": "q1.var",
@@ -1250,7 +1250,7 @@
             "assumptions": [
               "Fake model output."
             ],
-            "input_hash": "69bf686f6a4f411a3bbdeb3e3641125952861ebb13a3277e00fa23c3021fbd5e",
+            "input_hash": "a94e13dbacefa7ae298803738f2d336f29ed1f75d10b606e08ec3b7f98e91a16",
             "inputs": {
               "params": {
                 "backtest": true,
@@ -1265,66 +1265,66 @@
             },
             "model_id": "q1.var",
             "result": {
-              "es": 0.031654,
-              "es_amount": 0.033654,
-              "gross_exposure": 0.034654,
-              "var": 0.030654,
-              "var_amount": 0.032654
+              "es": 0.044067,
+              "es_amount": 0.046067,
+              "gross_exposure": 0.047067,
+              "var": 0.043067,
+              "var_amount": 0.045067
             },
             "steps": [
               {
                 "formula": "\\text{fake}",
                 "id": "var",
                 "note": "",
-                "substitution": "0.030654",
+                "substitution": "0.043067",
                 "table": null,
                 "title": "Value at Risk.",
                 "unit": "fraction_of_gross",
-                "value": 0.030654
+                "value": 0.043067
               },
               {
                 "formula": "\\text{fake}",
                 "id": "es",
                 "note": "",
-                "substitution": "0.031654",
+                "substitution": "0.044067",
                 "table": null,
                 "title": "Expected shortfall.",
                 "unit": "fraction_of_gross",
-                "value": 0.031654
+                "value": 0.044067
               },
               {
                 "formula": "\\text{fake}",
                 "id": "var_amount",
                 "note": "",
-                "substitution": "0.032654",
+                "substitution": "0.045067",
                 "table": null,
                 "title": "VaR x gross exposure.",
                 "unit": "currency",
-                "value": 0.032654
+                "value": 0.045067
               },
               {
                 "formula": "\\text{fake}",
                 "id": "es_amount",
                 "note": "",
-                "substitution": "0.033654",
+                "substitution": "0.046067",
                 "table": null,
                 "title": "ES x gross exposure.",
                 "unit": "currency",
-                "value": 0.033654
+                "value": 0.046067
               },
               {
                 "formula": "\\text{fake}",
                 "id": "gross_exposure",
                 "note": "",
-                "substitution": "0.034654",
+                "substitution": "0.047067",
                 "table": null,
                 "title": "Sum of |market value|.",
                 "unit": "currency",
-                "value": 0.034654
+                "value": 0.047067
               }
             ],
             "title": "FAKE Portfolio VaR and expected shortfall",
-            "trace_id": "q1.var-69bf686f6a4f",
+            "trace_id": "q1.var-a94e13dbacef",
             "warnings": []
           }
         ],
@@ -1358,34 +1358,34 @@
         },
         "metrics": {
           "es": {
-            "trace_id": "q1.var-58e4c2d296b9",
+            "trace_id": "q1.var-13b0c0612947",
             "trace_step": "es",
             "unit": "fraction_of_gross",
-            "value": 0.028362
+            "value": 0.014846
           },
           "es_amount": {
-            "trace_id": "q1.var-58e4c2d296b9",
+            "trace_id": "q1.var-13b0c0612947",
             "trace_step": "es_amount",
             "unit": "currency",
-            "value": 0.030362
+            "value": 0.016846
           },
           "gross_exposure": {
-            "trace_id": "q1.var-58e4c2d296b9",
+            "trace_id": "q1.var-13b0c0612947",
             "trace_step": "gross_exposure",
             "unit": "currency",
-            "value": 0.031362
+            "value": 0.017846
           },
           "var": {
-            "trace_id": "q1.var-58e4c2d296b9",
+            "trace_id": "q1.var-13b0c0612947",
             "trace_step": "var",
             "unit": "fraction_of_gross",
-            "value": 0.027362
+            "value": 0.013846
           },
           "var_amount": {
-            "trace_id": "q1.var-58e4c2d296b9",
+            "trace_id": "q1.var-13b0c0612947",
             "trace_step": "var_amount",
             "unit": "currency",
-            "value": 0.029362
+            "value": 0.015846
           }
         },
         "model_id": "q1.var",
@@ -1402,7 +1402,7 @@
             "assumptions": [
               "Fake model output."
             ],
-            "input_hash": "58e4c2d296b9ac60839473208667edd2407f727559825fc24cb938ad38837ae3",
+            "input_hash": "13b0c061294724798bff944a79d7d21b9a79c7168df9ded009fbfb12bd33738a",
             "inputs": {
               "params": {
                 "backtest": true,
@@ -1415,66 +1415,66 @@
             },
             "model_id": "q1.var",
             "result": {
-              "es": 0.028362,
-              "es_amount": 0.030362,
-              "gross_exposure": 0.031362,
-              "var": 0.027362,
-              "var_amount": 0.029362
+              "es": 0.014846,
+              "es_amount": 0.016846,
+              "gross_exposure": 0.017846,
+              "var": 0.013846,
+              "var_amount": 0.015846
             },
             "steps": [
               {
                 "formula": "\\text{fake}",
                 "id": "var",
                 "note": "",
-                "substitution": "0.027362",
+                "substitution": "0.013846",
                 "table": null,
                 "title": "Value at Risk.",
                 "unit": "fraction_of_gross",
-                "value": 0.027362
+                "value": 0.013846
               },
               {
                 "formula": "\\text{fake}",
                 "id": "es",
                 "note": "",
-                "substitution": "0.028362",
+                "substitution": "0.014846",
                 "table": null,
                 "title": "Expected shortfall.",
                 "unit": "fraction_of_gross",
-                "value": 0.028362
+                "value": 0.014846
               },
               {
                 "formula": "\\text{fake}",
                 "id": "var_amount",
                 "note": "",
-                "substitution": "0.029362",
+                "substitution": "0.015846",
                 "table": null,
                 "title": "VaR x gross exposure.",
                 "unit": "currency",
-                "value": 0.029362
+                "value": 0.015846
               },
               {
                 "formula": "\\text{fake}",
                 "id": "es_amount",
                 "note": "",
-                "substitution": "0.030362",
+                "substitution": "0.016846",
                 "table": null,
                 "title": "ES x gross exposure.",
                 "unit": "currency",
-                "value": 0.030362
+                "value": 0.016846
               },
               {
                 "formula": "\\text{fake}",
                 "id": "gross_exposure",
                 "note": "",
-                "substitution": "0.031362",
+                "substitution": "0.017846",
                 "table": null,
                 "title": "Sum of |market value|.",
                 "unit": "currency",
-                "value": 0.031362
+                "value": 0.017846
               }
             ],
             "title": "FAKE Portfolio VaR and expected shortfall",
-            "trace_id": "q1.var-58e4c2d296b9",
+            "trace_id": "q1.var-13b0c0612947",
             "warnings": []
           }
         ],
@@ -1503,39 +1503,39 @@
       "output": {
         "findings": [],
         "labels": {
-          "backtest_verdict": "pass",
+          "backtest_verdict": "fail",
           "basel_zone": "green"
         },
         "metrics": {
           "es": {
-            "trace_id": "q1.var-3cb75c531ad8",
+            "trace_id": "q1.var-cb1e308165fe",
             "trace_step": "es",
             "unit": "fraction_of_gross",
-            "value": 0.022859
+            "value": 0.050671
           },
           "es_amount": {
-            "trace_id": "q1.var-3cb75c531ad8",
+            "trace_id": "q1.var-cb1e308165fe",
             "trace_step": "es_amount",
             "unit": "currency",
-            "value": 0.024859
+            "value": 0.052671
           },
           "gross_exposure": {
-            "trace_id": "q1.var-3cb75c531ad8",
+            "trace_id": "q1.var-cb1e308165fe",
             "trace_step": "gross_exposure",
             "unit": "currency",
-            "value": 0.025859
+            "value": 0.053671
           },
           "var": {
-            "trace_id": "q1.var-3cb75c531ad8",
+            "trace_id": "q1.var-cb1e308165fe",
             "trace_step": "var",
             "unit": "fraction_of_gross",
-            "value": 0.021859
+            "value": 0.049671
           },
           "var_amount": {
-            "trace_id": "q1.var-3cb75c531ad8",
+            "trace_id": "q1.var-cb1e308165fe",
             "trace_step": "var_amount",
             "unit": "currency",
-            "value": 0.023859
+            "value": 0.051671
           }
         },
         "model_id": "q1.var",
@@ -1552,7 +1552,7 @@
             "assumptions": [
               "Fake model output."
             ],
-            "input_hash": "3cb75c531ad8cd940b328992f1d87cf23c8d07ac8ebbc29eadf4f94572c2336c",
+            "input_hash": "cb1e308165febc264ff58b8c65e12246e6f7384d8ca85b95f76b53afce6d0bdd",
             "inputs": {
               "params": {
                 "backtest": true,
@@ -1565,66 +1565,66 @@
             },
             "model_id": "q1.var",
             "result": {
-              "es": 0.022859,
-              "es_amount": 0.024859,
-              "gross_exposure": 0.025859,
-              "var": 0.021859,
-              "var_amount": 0.023859
+              "es": 0.050671,
+              "es_amount": 0.052671,
+              "gross_exposure": 0.053671,
+              "var": 0.049671,
+              "var_amount": 0.051671
             },
             "steps": [
               {
                 "formula": "\\text{fake}",
                 "id": "var",
                 "note": "",
-                "substitution": "0.021859",
+                "substitution": "0.049671",
                 "table": null,
                 "title": "Value at Risk.",
                 "unit": "fraction_of_gross",
-                "value": 0.021859
+                "value": 0.049671
               },
               {
                 "formula": "\\text{fake}",
                 "id": "es",
                 "note": "",
-                "substitution": "0.022859",
+                "substitution": "0.050671",
                 "table": null,
                 "title": "Expected shortfall.",
                 "unit": "fraction_of_gross",
-                "value": 0.022859
+                "value": 0.050671
               },
               {
                 "formula": "\\text{fake}",
                 "id": "var_amount",
                 "note": "",
-                "substitution": "0.023859",
+                "substitution": "0.051671",
                 "table": null,
                 "title": "VaR x gross exposure.",
                 "unit": "currency",
-                "value": 0.023859
+                "value": 0.051671
               },
               {
                 "formula": "\\text{fake}",
                 "id": "es_amount",
                 "note": "",
-                "substitution": "0.024859",
+                "substitution": "0.052671",
                 "table": null,
                 "title": "ES x gross exposure.",
                 "unit": "currency",
-                "value": 0.024859
+                "value": 0.052671
               },
               {
                 "formula": "\\text{fake}",
                 "id": "gross_exposure",
                 "note": "",
-                "substitution": "0.025859",
+                "substitution": "0.053671",
                 "table": null,
                 "title": "Sum of |market value|.",
                 "unit": "currency",
-                "value": 0.025859
+                "value": 0.053671
               }
             ],
             "title": "FAKE Portfolio VaR and expected shortfall",
-            "trace_id": "q1.var-3cb75c531ad8",
+            "trace_id": "q1.var-cb1e308165fe",
             "warnings": []
           }
         ],
@@ -1653,39 +1653,39 @@
       "output": {
         "findings": [],
         "labels": {
-          "backtest_verdict": "fail",
+          "backtest_verdict": "pass",
           "basel_zone": "green"
         },
         "metrics": {
           "es": {
-            "trace_id": "q1.var-82f76c6130cf",
+            "trace_id": "q1.var-22c5b88b7767",
             "trace_step": "es",
             "unit": "fraction_of_gross",
-            "value": 0.036579
+            "value": 0.017791
           },
           "es_amount": {
-            "trace_id": "q1.var-82f76c6130cf",
+            "trace_id": "q1.var-22c5b88b7767",
             "trace_step": "es_amount",
             "unit": "currency",
-            "value": 0.038579
+            "value": 0.019791
           },
           "gross_exposure": {
-            "trace_id": "q1.var-82f76c6130cf",
+            "trace_id": "q1.var-22c5b88b7767",
             "trace_step": "gross_exposure",
             "unit": "currency",
-            "value": 0.039579
+            "value": 0.020791
           },
           "var": {
-            "trace_id": "q1.var-82f76c6130cf",
+            "trace_id": "q1.var-22c5b88b7767",
             "trace_step": "var",
             "unit": "fraction_of_gross",
-            "value": 0.035579
+            "value": 0.016791
           },
           "var_amount": {
-            "trace_id": "q1.var-82f76c6130cf",
+            "trace_id": "q1.var-22c5b88b7767",
             "trace_step": "var_amount",
             "unit": "currency",
-            "value": 0.037579
+            "value": 0.018791
           }
         },
         "model_id": "q1.var",
@@ -1702,7 +1702,7 @@
             "assumptions": [
               "Fake model output."
             ],
-            "input_hash": "82f76c6130cf9819b5b6f3612b80d02815ee85e1f96c78471931e925c8094ba6",
+            "input_hash": "22c5b88b7767018b69fcbafc5a889aff63c99ec3e2f90d752bef5ef2acc25335",
             "inputs": {
               "params": {
                 "backtest": true,
@@ -1715,66 +1715,66 @@
             },
             "model_id": "q1.var",
             "result": {
-              "es": 0.036579,
-              "es_amount": 0.038579,
-              "gross_exposure": 0.039579,
-              "var": 0.035579,
-              "var_amount": 0.037579
+              "es": 0.017791,
+              "es_amount": 0.019791,
+              "gross_exposure": 0.020791,
+              "var": 0.016791,
+              "var_amount": 0.018791
             },
             "steps": [
               {
                 "formula": "\\text{fake}",
                 "id": "var",
                 "note": "",
-                "substitution": "0.035579",
+                "substitution": "0.016791",
                 "table": null,
                 "title": "Value at Risk.",
                 "unit": "fraction_of_gross",
-                "value": 0.035579
+                "value": 0.016791
               },
               {
                 "formula": "\\text{fake}",
                 "id": "es",
                 "note": "",
-                "substitution": "0.036579",
+                "substitution": "0.017791",
                 "table": null,
                 "title": "Expected shortfall.",
                 "unit": "fraction_of_gross",
-                "value": 0.036579
+                "value": 0.017791
               },
               {
                 "formula": "\\text{fake}",
                 "id": "var_amount",
                 "note": "",
-                "substitution": "0.037579",
+                "substitution": "0.018791",
                 "table": null,
                 "title": "VaR x gross exposure.",
                 "unit": "currency",
-                "value": 0.037579
+                "value": 0.018791
               },
               {
                 "formula": "\\text{fake}",
                 "id": "es_amount",
                 "note": "",
-                "substitution": "0.038579",
+                "substitution": "0.019791",
                 "table": null,
                 "title": "ES x gross exposure.",
                 "unit": "currency",
-                "value": 0.038579
+                "value": 0.019791
               },
               {
                 "formula": "\\text{fake}",
                 "id": "gross_exposure",
                 "note": "",
-                "substitution": "0.039579",
+                "substitution": "0.020791",
                 "table": null,
                 "title": "Sum of |market value|.",
                 "unit": "currency",
-                "value": 0.039579
+                "value": 0.020791
               }
             ],
             "title": "FAKE Portfolio VaR and expected shortfall",
-            "trace_id": "q1.var-82f76c6130cf",
+            "trace_id": "q1.var-22c5b88b7767",
             "warnings": []
           }
         ],
@@ -1803,39 +1803,39 @@
       "output": {
         "findings": [],
         "labels": {
-          "backtest_verdict": "pass",
+          "backtest_verdict": "fail",
           "basel_zone": "green"
         },
         "metrics": {
           "es": {
-            "trace_id": "q1.var-746970cad332",
+            "trace_id": "q1.var-9f8a021f08ea",
             "trace_step": "es",
             "unit": "fraction_of_gross",
-            "value": 0.033737
+            "value": 0.04216
           },
           "es_amount": {
-            "trace_id": "q1.var-746970cad332",
+            "trace_id": "q1.var-9f8a021f08ea",
             "trace_step": "es_amount",
             "unit": "currency",
-            "value": 0.035737
+            "value": 0.04416
           },
           "gross_exposure": {
-            "trace_id": "q1.var-746970cad332",
+            "trace_id": "q1.var-9f8a021f08ea",
             "trace_step": "gross_exposure",
             "unit": "currency",
-            "value": 0.036737
+            "value": 0.04516
           },
           "var": {
-            "trace_id": "q1.var-746970cad332",
+            "trace_id": "q1.var-9f8a021f08ea",
             "trace_step": "var",
             "unit": "fraction_of_gross",
-            "value": 0.032737
+            "value": 0.04116
           },
           "var_amount": {
-            "trace_id": "q1.var-746970cad332",
+            "trace_id": "q1.var-9f8a021f08ea",
             "trace_step": "var_amount",
             "unit": "currency",
-            "value": 0.034737
+            "value": 0.04316
           }
         },
         "model_id": "q1.var",
@@ -1852,7 +1852,7 @@
             "assumptions": [
               "Fake model output."
             ],
-            "input_hash": "746970cad33218fe60dd6c21f49725462cda395fd8aea50a940591af25e5eaed",
+            "input_hash": "9f8a021f08eab1af04e23db29f025e20ac91bc58e3b2950eccb21f0262836530",
             "inputs": {
               "params": {
                 "backtest": true,
@@ -1865,66 +1865,66 @@
             },
             "model_id": "q1.var",
             "result": {
-              "es": 0.033737,
-              "es_amount": 0.035737,
-              "gross_exposure": 0.036737,
-              "var": 0.032737,
-              "var_amount": 0.034737
+              "es": 0.04216,
+              "es_amount": 0.04416,
+              "gross_exposure": 0.04516,
+              "var": 0.04116,
+              "var_amount": 0.04316
             },
             "steps": [
               {
                 "formula": "\\text{fake}",
                 "id": "var",
                 "note": "",
-                "substitution": "0.032737",
+                "substitution": "0.04116",
                 "table": null,
                 "title": "Value at Risk.",
                 "unit": "fraction_of_gross",
-                "value": 0.032737
+                "value": 0.04116
               },
               {
                 "formula": "\\text{fake}",
                 "id": "es",
                 "note": "",
-                "substitution": "0.033737",
+                "substitution": "0.04216",
                 "table": null,
                 "title": "Expected shortfall.",
                 "unit": "fraction_of_gross",
-                "value": 0.033737
+                "value": 0.04216
               },
               {
                 "formula": "\\text{fake}",
                 "id": "var_amount",
                 "note": "",
-                "substitution": "0.034737",
+                "substitution": "0.04316",
                 "table": null,
                 "title": "VaR x gross exposure.",
                 "unit": "currency",
-                "value": 0.034737
+                "value": 0.04316
               },
               {
                 "formula": "\\text{fake}",
                 "id": "es_amount",
                 "note": "",
-                "substitution": "0.035737",
+                "substitution": "0.04416",
                 "table": null,
                 "title": "ES x gross exposure.",
                 "unit": "currency",
-                "value": 0.035737
+                "value": 0.04416
               },
               {
                 "formula": "\\text{fake}",
                 "id": "gross_exposure",
                 "note": "",
-                "substitution": "0.036737",
+                "substitution": "0.04516",
                 "table": null,
                 "title": "Sum of |market value|.",
                 "unit": "currency",
-                "value": 0.036737
+                "value": 0.04516
               }
             ],
             "title": "FAKE Portfolio VaR and expected shortfall",
-            "trace_id": "q1.var-746970cad332",
+            "trace_id": "q1.var-9f8a021f08ea",
             "warnings": []
           }
         ],
@@ -1953,39 +1953,39 @@
       "output": {
         "findings": [],
         "labels": {
-          "backtest_verdict": "pass",
+          "backtest_verdict": "fail",
           "basel_zone": "green"
         },
         "metrics": {
           "es": {
-            "trace_id": "q1.var-1a601c359d39",
+            "trace_id": "q1.var-dbf0e3966c77",
             "trace_step": "es",
             "unit": "fraction_of_gross",
-            "value": 0.016151
+            "value": 0.053957
           },
           "es_amount": {
-            "trace_id": "q1.var-1a601c359d39",
+            "trace_id": "q1.var-dbf0e3966c77",
             "trace_step": "es_amount",
             "unit": "currency",
-            "value": 0.018151
+            "value": 0.055957
           },
           "gross_exposure": {
-            "trace_id": "q1.var-1a601c359d39",
+            "trace_id": "q1.var-dbf0e3966c77",
             "trace_step": "gross_exposure",
             "unit": "currency",
-            "value": 0.019151
+            "value": 0.056957
           },
           "var": {
-            "trace_id": "q1.var-1a601c359d39",
+            "trace_id": "q1.var-dbf0e3966c77",
             "trace_step": "var",
             "unit": "fraction_of_gross",
-            "value": 0.015151
+            "value": 0.052957
           },
           "var_amount": {
-            "trace_id": "q1.var-1a601c359d39",
+            "trace_id": "q1.var-dbf0e3966c77",
             "trace_step": "var_amount",
             "unit": "currency",
-            "value": 0.017151
+            "value": 0.054957
           }
         },
         "model_id": "q1.var",
@@ -2002,7 +2002,7 @@
             "assumptions": [
               "Fake model output."
             ],
-            "input_hash": "1a601c359d39843a8fd47d17c3d1ddd05283532fcdf3586df3c3f3cc136384fe",
+            "input_hash": "dbf0e3966c77d254bc300eb6e74aab36ec5f4a1101c4307d45d69aa4488937e8",
             "inputs": {
               "params": {
                 "backtest": true,
@@ -2015,66 +2015,66 @@
             },
             "model_id": "q1.var",
             "result": {
-              "es": 0.016151,
-              "es_amount": 0.018151,
-              "gross_exposure": 0.019151,
-              "var": 0.015151,
-              "var_amount": 0.017151
+              "es": 0.053957,
+              "es_amount": 0.055957,
+              "gross_exposure": 0.056957,
+              "var": 0.052957,
+              "var_amount": 0.054957
             },
             "steps": [
               {
                 "formula": "\\text{fake}",
                 "id": "var",
                 "note": "",
-                "substitution": "0.015151",
+                "substitution": "0.052957",
                 "table": null,
                 "title": "Value at Risk.",
                 "unit": "fraction_of_gross",
-                "value": 0.015151
+                "value": 0.052957
               },
               {
                 "formula": "\\text{fake}",
                 "id": "es",
                 "note": "",
-                "substitution": "0.016151",
+                "substitution": "0.053957",
                 "table": null,
                 "title": "Expected shortfall.",
                 "unit": "fraction_of_gross",
-                "value": 0.016151
+                "value": 0.053957
               },
               {
                 "formula": "\\text{fake}",
                 "id": "var_amount",
                 "note": "",
-                "substitution": "0.017151",
+                "substitution": "0.054957",
                 "table": null,
                 "title": "VaR x gross exposure.",
                 "unit": "currency",
-                "value": 0.017151
+                "value": 0.054957
               },
               {
                 "formula": "\\text{fake}",
                 "id": "es_amount",
                 "note": "",
-                "substitution": "0.018151",
+                "substitution": "0.055957",
                 "table": null,
                 "title": "ES x gross exposure.",
                 "unit": "currency",
-                "value": 0.018151
+                "value": 0.055957
               },
               {
                 "formula": "\\text{fake}",
                 "id": "gross_exposure",
                 "note": "",
-                "substitution": "0.019151",
+                "substitution": "0.056957",
                 "table": null,
                 "title": "Sum of |market value|.",
                 "unit": "currency",
-                "value": 0.019151
+                "value": 0.056957
               }
             ],
             "title": "FAKE Portfolio VaR and expected shortfall",
-            "trace_id": "q1.var-1a601c359d39",
+            "trace_id": "q1.var-dbf0e3966c77",
             "warnings": []
           }
         ],
@@ -2108,34 +2108,34 @@
         },
         "metrics": {
           "es": {
-            "trace_id": "q1.var-45f6ed7bb740",
+            "trace_id": "q1.var-54c4a6e608c3",
             "trace_step": "es",
             "unit": "fraction_of_gross",
-            "value": 0.024665
+            "value": 0.027556
           },
           "es_amount": {
-            "trace_id": "q1.var-45f6ed7bb740",
+            "trace_id": "q1.var-54c4a6e608c3",
             "trace_step": "es_amount",
             "unit": "currency",
-            "value": 0.026665
+            "value": 0.029556
           },
           "gross_exposure": {
-            "trace_id": "q1.var-45f6ed7bb740",
+            "trace_id": "q1.var-54c4a6e608c3",
             "trace_step": "gross_exposure",
             "unit": "currency",
-            "value": 0.027665
+            "value": 0.030556
           },
           "var": {
-            "trace_id": "q1.var-45f6ed7bb740",
+            "trace_id": "q1.var-54c4a6e608c3",
             "trace_step": "var",
             "unit": "fraction_of_gross",
-            "value": 0.023665
+            "value": 0.026556
           },
           "var_amount": {
-            "trace_id": "q1.var-45f6ed7bb740",
+            "trace_id": "q1.var-54c4a6e608c3",
             "trace_step": "var_amount",
             "unit": "currency",
-            "value": 0.025665
+            "value": 0.028556
           }
         },
         "model_id": "q1.var",
@@ -2152,7 +2152,7 @@
             "assumptions": [
               "Fake model output."
             ],
-            "input_hash": "45f6ed7bb7409329c6689038fc3f1ba467d105a4b3a56c3581084e99bd9aff8e",
+            "input_hash": "54c4a6e608c3668c75af31f1f77a5f7a47d1a3074adf6c915d4231c42c605012",
             "inputs": {
               "params": {
                 "backtest": true,
@@ -2165,66 +2165,66 @@
             },
             "model_id": "q1.var",
             "result": {
-              "es": 0.024665,
-              "es_amount": 0.026665,
-              "gross_exposure": 0.027665,
-              "var": 0.023665,
-              "var_amount": 0.025665
+              "es": 0.027556,
+              "es_amount": 0.029556,
+              "gross_exposure": 0.030556,
+              "var": 0.026556,
+              "var_amount": 0.028556
             },
             "steps": [
               {
                 "formula": "\\text{fake}",
                 "id": "var",
                 "note": "",
-                "substitution": "0.023665",
+                "substitution": "0.026556",
                 "table": null,
                 "title": "Value at Risk.",
                 "unit": "fraction_of_gross",
-                "value": 0.023665
+                "value": 0.026556
               },
               {
                 "formula": "\\text{fake}",
                 "id": "es",
                 "note": "",
-                "substitution": "0.024665",
+                "substitution": "0.027556",
                 "table": null,
                 "title": "Expected shortfall.",
                 "unit": "fraction_of_gross",
-                "value": 0.024665
+                "value": 0.027556
               },
               {
                 "formula": "\\text{fake}",
                 "id": "var_amount",
                 "note": "",
-                "substitution": "0.025665",
+                "substitution": "0.028556",
                 "table": null,
                 "title": "VaR x gross exposure.",
                 "unit": "currency",
-                "value": 0.025665
+                "value": 0.028556
               },
               {
                 "formula": "\\text{fake}",
                 "id": "es_amount",
                 "note": "",
-                "substitution": "0.026665",
+                "substitution": "0.029556",
                 "table": null,
                 "title": "ES x gross exposure.",
                 "unit": "currency",
-                "value": 0.026665
+                "value": 0.029556
               },
               {
                 "formula": "\\text{fake}",
                 "id": "gross_exposure",
                 "note": "",
-                "substitution": "0.027665",
+                "substitution": "0.030556",
                 "table": null,
                 "title": "Sum of |market value|.",
                 "unit": "currency",
-                "value": 0.027665
+                "value": 0.030556
               }
             ],
             "title": "FAKE Portfolio VaR and expected shortfall",
-            "trace_id": "q1.var-45f6ed7bb740",
+            "trace_id": "q1.var-54c4a6e608c3",
             "warnings": []
           }
         ],
@@ -2253,39 +2253,39 @@
       "output": {
         "findings": [],
         "labels": {
-          "backtest_verdict": "pass",
+          "backtest_verdict": "fail",
           "basel_zone": "green"
         },
         "metrics": {
           "es": {
-            "trace_id": "q1.var-7663b9c1c100",
+            "trace_id": "q1.var-bf29502f4a1e",
             "trace_step": "es",
             "unit": "fraction_of_gross",
-            "value": 0.034123
+            "value": 0.048336
           },
           "es_amount": {
-            "trace_id": "q1.var-7663b9c1c100",
+            "trace_id": "q1.var-bf29502f4a1e",
             "trace_step": "es_amount",
             "unit": "currency",
-            "value": 0.036123
+            "value": 0.050336
           },
           "gross_exposure": {
-            "trace_id": "q1.var-7663b9c1c100",
+            "trace_id": "q1.var-bf29502f4a1e",
             "trace_step": "gross_exposure",
             "unit": "currency",
-            "value": 0.037123
+            "value": 0.051336
           },
           "var": {
-            "trace_id": "q1.var-7663b9c1c100",
+            "trace_id": "q1.var-bf29502f4a1e",
             "trace_step": "var",
             "unit": "fraction_of_gross",
-            "value": 0.033123
+            "value": 0.047336
           },
           "var_amount": {
-            "trace_id": "q1.var-7663b9c1c100",
+            "trace_id": "q1.var-bf29502f4a1e",
             "trace_step": "var_amount",
             "unit": "currency",
-            "value": 0.035123
+            "value": 0.049336
           }
         },
         "model_id": "q1.var",
@@ -2302,7 +2302,7 @@
             "assumptions": [
               "Fake model output."
             ],
-            "input_hash": "7663b9c1c100516d44ea48b7e33ff8c3737c4bdebfa5541c9fef375f9f37c70e",
+            "input_hash": "bf29502f4a1e1be6eea5e9467607837af6c4db75bc16a0c7883267dccd976401",
             "inputs": {
               "params": {
                 "backtest": true,
@@ -2315,66 +2315,66 @@
             },
             "model_id": "q1.var",
             "result": {
-              "es": 0.034123,
-              "es_amount": 0.036123,
-              "gross_exposure": 0.037123,
-              "var": 0.033123,
-              "var_amount": 0.035123
+              "es": 0.048336,
+              "es_amount": 0.050336,
+              "gross_exposure": 0.051336,
+              "var": 0.047336,
+              "var_amount": 0.049336
             },
             "steps": [
               {
                 "formula": "\\text{fake}",
                 "id": "var",
                 "note": "",
-                "substitution": "0.033123",
+                "substitution": "0.047336",
                 "table": null,
                 "title": "Value at Risk.",
                 "unit": "fraction_of_gross",
-                "value": 0.033123
+                "value": 0.047336
               },
               {
                 "formula": "\\text{fake}",
                 "id": "es",
                 "note": "",
-                "substitution": "0.034123",
+                "substitution": "0.048336",
                 "table": null,
                 "title": "Expected shortfall.",
                 "unit": "fraction_of_gross",
-                "value": 0.034123
+                "value": 0.048336
               },
               {
                 "formula": "\\text{fake}",
                 "id": "var_amount",
                 "note": "",
-                "substitution": "0.035123",
+                "substitution": "0.049336",
                 "table": null,
                 "title": "VaR x gross exposure.",
                 "unit": "currency",
-                "value": 0.035123
+                "value": 0.049336
               },
               {
                 "formula": "\\text{fake}",
                 "id": "es_amount",
                 "note": "",
-                "substitution": "0.036123",
+                "substitution": "0.050336",
                 "table": null,
                 "title": "ES x gross exposure.",
                 "unit": "currency",
-                "value": 0.036123
+                "value": 0.050336
               },
               {
                 "formula": "\\text{fake}",
                 "id": "gross_exposure",
                 "note": "",
-                "substitution": "0.037123",
+                "substitution": "0.051336",
                 "table": null,
                 "title": "Sum of |market value|.",
                 "unit": "currency",
-                "value": 0.037123
+                "value": 0.051336
               }
             ],
             "title": "FAKE Portfolio VaR and expected shortfall",
-            "trace_id": "q1.var-7663b9c1c100",
+            "trace_id": "q1.var-bf29502f4a1e",
             "warnings": []
           }
         ],
@@ -2403,39 +2403,39 @@
       "output": {
         "findings": [],
         "labels": {
-          "backtest_verdict": "fail",
+          "backtest_verdict": "pass",
           "basel_zone": "green"
         },
         "metrics": {
           "es": {
-            "trace_id": "q1.var-c84e93fccfcb",
+            "trace_id": "q1.var-59e66881d0e4",
             "trace_step": "es",
             "unit": "fraction_of_gross",
-            "value": 0.050122
+            "value": 0.028559
           },
           "es_amount": {
-            "trace_id": "q1.var-c84e93fccfcb",
+            "trace_id": "q1.var-59e66881d0e4",
             "trace_step": "es_amount",
             "unit": "currency",
-            "value": 0.052122
+            "value": 0.030559
           },
           "gross_exposure": {
-            "trace_id": "q1.var-c84e93fccfcb",
+            "trace_id": "q1.var-59e66881d0e4",
             "trace_step": "gross_exposure",
             "unit": "currency",
-            "value": 0.053122
+            "value": 0.031559
           },
           "var": {
-            "trace_id": "q1.var-c84e93fccfcb",
+            "trace_id": "q1.var-59e66881d0e4",
             "trace_step": "var",
             "unit": "fraction_of_gross",
-            "value": 0.049122
+            "value": 0.027559
           },
           "var_amount": {
-            "trace_id": "q1.var-c84e93fccfcb",
+            "trace_id": "q1.var-59e66881d0e4",
             "trace_step": "var_amount",
             "unit": "currency",
-            "value": 0.051122
+            "value": 0.029559
           }
         },
         "model_id": "q1.var",
@@ -2452,7 +2452,7 @@
             "assumptions": [
               "Fake model output."
             ],
-            "input_hash": "c84e93fccfcb81818863fefcdd70e552b3646120cf619898a962af3960b22e31",
+            "input_hash": "59e66881d0e4dfe9d0573d22c96501c3bc94d5123f749ccb0478d083fb2b110f",
             "inputs": {
               "params": {
                 "backtest": true,
@@ -2465,66 +2465,66 @@
             },
             "model_id": "q1.var",
             "result": {
-              "es": 0.050122,
-              "es_amount": 0.052122,
-              "gross_exposure": 0.053122,
-              "var": 0.049122,
-              "var_amount": 0.051122
+              "es": 0.028559,
+              "es_amount": 0.030559,
+              "gross_exposure": 0.031559,
+              "var": 0.027559,
+              "var_amount": 0.029559
             },
             "steps": [
               {
                 "formula": "\\text{fake}",
                 "id": "var",
                 "note": "",
-                "substitution": "0.049122",
+                "substitution": "0.027559",
                 "table": null,
                 "title": "Value at Risk.",
                 "unit": "fraction_of_gross",
-                "value": 0.049122
+                "value": 0.027559
               },
               {
                 "formula": "\\text{fake}",
                 "id": "es",
                 "note": "",
-                "substitution": "0.050122",
+                "substitution": "0.028559",
                 "table": null,
                 "title": "Expected shortfall.",
                 "unit": "fraction_of_gross",
-                "value": 0.050122
+                "value": 0.028559
               },
               {
                 "formula": "\\text{fake}",
                 "id": "var_amount",
                 "note": "",
-                "substitution": "0.051122",
+                "substitution": "0.029559",
                 "table": null,
                 "title": "VaR x gross exposure.",
                 "unit": "currency",
-                "value": 0.051122
+                "value": 0.029559
               },
               {
                 "formula": "\\text{fake}",
                 "id": "es_amount",
                 "note": "",
-                "substitution": "0.052122",
+                "substitution": "0.030559",
                 "table": null,
                 "title": "ES x gross exposure.",
                 "unit": "currency",
-                "value": 0.052122
+                "value": 0.030559
               },
               {
                 "formula": "\\text{fake}",
                 "id": "gross_exposure",
                 "note": "",
-                "substitution": "0.053122",
+                "substitution": "0.031559",
                 "table": null,
                 "title": "Sum of |market value|.",
                 "unit": "currency",
-                "value": 0.053122
+                "value": 0.031559
               }
             ],
             "title": "FAKE Portfolio VaR and expected shortfall",
-            "trace_id": "q1.var-c84e93fccfcb",
+            "trace_id": "q1.var-59e66881d0e4",
             "warnings": []
           }
         ],
@@ -2558,34 +2558,34 @@
         },
         "metrics": {
           "es": {
-            "trace_id": "q1.var-33f92fdc8eee",
+            "trace_id": "q1.var-30f5beb1a533",
             "trace_step": "es",
             "unit": "fraction_of_gross",
-            "value": 0.021151
+            "value": 0.020562
           },
           "es_amount": {
-            "trace_id": "q1.var-33f92fdc8eee",
+            "trace_id": "q1.var-30f5beb1a533",
             "trace_step": "es_amount",
             "unit": "currency",
-            "value": 0.023151
+            "value": 0.022562
           },
           "gross_exposure": {
-            "trace_id": "q1.var-33f92fdc8eee",
+            "trace_id": "q1.var-30f5beb1a533",
             "trace_step": "gross_exposure",
             "unit": "currency",
-            "value": 0.024151
+            "value": 0.023562
           },
           "var": {
-            "trace_id": "q1.var-33f92fdc8eee",
+            "trace_id": "q1.var-30f5beb1a533",
             "trace_step": "var",
             "unit": "fraction_of_gross",
-            "value": 0.020151
+            "value": 0.019562
           },
           "var_amount": {
-            "trace_id": "q1.var-33f92fdc8eee",
+            "trace_id": "q1.var-30f5beb1a533",
             "trace_step": "var_amount",
             "unit": "currency",
-            "value": 0.022151
+            "value": 0.021562
           }
         },
         "model_id": "q1.var",
@@ -2603,7 +2603,7 @@
             "assumptions": [
               "Fake model output."
             ],
-            "input_hash": "33f92fdc8eee6947035304b83bfd906386f0a20f6e9aabd3b59d2ba422ff1270",
+            "input_hash": "30f5beb1a533074510dc1a7fbc48ed27e23578ebec6bd0a72659a5843b7cd1ed",
             "inputs": {
               "params": {
                 "backtest": true,
@@ -2617,66 +2617,66 @@
             },
             "model_id": "q1.var",
             "result": {
-              "es": 0.021151,
-              "es_amount": 0.023151,
-              "gross_exposure": 0.024151,
-              "var": 0.020151,
-              "var_amount": 0.022151
+              "es": 0.020562,
+              "es_amount": 0.022562,
+              "gross_exposure": 0.023562,
+              "var": 0.019562,
+              "var_amount": 0.021562
             },
             "steps": [
               {
                 "formula": "\\text{fake}",
                 "id": "var",
                 "note": "",
-                "substitution": "0.020151",
+                "substitution": "0.019562",
                 "table": null,
                 "title": "Value at Risk.",
                 "unit": "fraction_of_gross",
-                "value": 0.020151
+                "value": 0.019562
               },
               {
                 "formula": "\\text{fake}",
                 "id": "es",
                 "note": "",
-                "substitution": "0.021151",
+                "substitution": "0.020562",
                 "table": null,
                 "title": "Expected shortfall.",
                 "unit": "fraction_of_gross",
-                "value": 0.021151
+                "value": 0.020562
               },
               {
                 "formula": "\\text{fake}",
                 "id": "var_amount",
                 "note": "",
-                "substitution": "0.022151",
+                "substitution": "0.021562",
                 "table": null,
                 "title": "VaR x gross exposure.",
                 "unit": "currency",
-                "value": 0.022151
+                "value": 0.021562
               },
               {
                 "formula": "\\text{fake}",
                 "id": "es_amount",
                 "note": "",
-                "substitution": "0.023151",
+                "substitution": "0.022562",
                 "table": null,
                 "title": "ES x gross exposure.",
                 "unit": "currency",
-                "value": 0.023151
+                "value": 0.022562
               },
               {
                 "formula": "\\text{fake}",
                 "id": "gross_exposure",
                 "note": "",
-                "substitution": "0.024151",
+                "substitution": "0.023562",
                 "table": null,
                 "title": "Sum of |market value|.",
                 "unit": "currency",
-                "value": 0.024151
+                "value": 0.023562
               }
             ],
             "title": "FAKE Portfolio VaR and expected shortfall",
-            "trace_id": "q1.var-33f92fdc8eee",
+            "trace_id": "q1.var-30f5beb1a533",
             "warnings": []
           }
         ],
@@ -2705,39 +2705,39 @@
       "output": {
         "findings": [],
         "labels": {
-          "backtest_verdict": "fail",
+          "backtest_verdict": "pass",
           "basel_zone": "green"
         },
         "metrics": {
           "es": {
-            "trace_id": "q1.var-92dedcd9350f",
+            "trace_id": "q1.var-5a972942e184",
             "trace_step": "es",
             "unit": "fraction_of_gross",
-            "value": 0.039686
+            "value": 0.028693
           },
           "es_amount": {
-            "trace_id": "q1.var-92dedcd9350f",
+            "trace_id": "q1.var-5a972942e184",
             "trace_step": "es_amount",
             "unit": "currency",
-            "value": 0.041686
+            "value": 0.030693
           },
           "gross_exposure": {
-            "trace_id": "q1.var-92dedcd9350f",
+            "trace_id": "q1.var-5a972942e184",
             "trace_step": "gross_exposure",
             "unit": "currency",
-            "value": 0.042686
+            "value": 0.031693
           },
           "var": {
-            "trace_id": "q1.var-92dedcd9350f",
+            "trace_id": "q1.var-5a972942e184",
             "trace_step": "var",
             "unit": "fraction_of_gross",
-            "value": 0.038686
+            "value": 0.027693
           },
           "var_amount": {
-            "trace_id": "q1.var-92dedcd9350f",
+            "trace_id": "q1.var-5a972942e184",
             "trace_step": "var_amount",
             "unit": "currency",
-            "value": 0.040686
+            "value": 0.029693
           }
         },
         "model_id": "q1.var",
@@ -2755,7 +2755,7 @@
             "assumptions": [
               "Fake model output."
             ],
-            "input_hash": "92dedcd9350f86ee1d54baabac7b7b88cefa06892b98e2d032cdcc5f52feb673",
+            "input_hash": "5a972942e1849951f04ee849e9ea3d5be9152a8618117d23cb18629840b133e9",
             "inputs": {
               "params": {
                 "backtest": true,
@@ -2769,66 +2769,66 @@
             },
             "model_id": "q1.var",
             "result": {
-              "es": 0.039686,
-              "es_amount": 0.041686,
-              "gross_exposure": 0.042686,
-              "var": 0.038686,
-              "var_amount": 0.040686
+              "es": 0.028693,
+              "es_amount": 0.030693,
+              "gross_exposure": 0.031693,
+              "var": 0.027693,
+              "var_amount": 0.029693
             },
             "steps": [
               {
                 "formula": "\\text{fake}",
                 "id": "var",
                 "note": "",
-                "substitution": "0.038686",
+                "substitution": "0.027693",
                 "table": null,
                 "title": "Value at Risk.",
                 "unit": "fraction_of_gross",
-                "value": 0.038686
+                "value": 0.027693
               },
               {
                 "formula": "\\text{fake}",
                 "id": "es",
                 "note": "",
-                "substitution": "0.039686",
+                "substitution": "0.028693",
                 "table": null,
                 "title": "Expected shortfall.",
                 "unit": "fraction_of_gross",
-                "value": 0.039686
+                "value": 0.028693
               },
               {
                 "formula": "\\text{fake}",
                 "id": "var_amount",
                 "note": "",
-                "substitution": "0.040686",
+                "substitution": "0.029693",
                 "table": null,
                 "title": "VaR x gross exposure.",
                 "unit": "currency",
-                "value": 0.040686
+                "value": 0.029693
               },
               {
                 "formula": "\\text{fake}",
                 "id": "es_amount",
                 "note": "",
-                "substitution": "0.041686",
+                "substitution": "0.030693",
                 "table": null,
                 "title": "ES x gross exposure.",
                 "unit": "currency",
-                "value": 0.041686
+                "value": 0.030693
               },
               {
                 "formula": "\\text{fake}",
                 "id": "gross_exposure",
                 "note": "",
-                "substitution": "0.042686",
+                "substitution": "0.031693",
                 "table": null,
                 "title": "Sum of |market value|.",
                 "unit": "currency",
-                "value": 0.042686
+                "value": 0.031693
               }
             ],
             "title": "FAKE Portfolio VaR and expected shortfall",
-            "trace_id": "q1.var-92dedcd9350f",
+            "trace_id": "q1.var-5a972942e184",
             "warnings": []
           }
         ],
@@ -2857,39 +2857,39 @@
       "output": {
         "findings": [],
         "labels": {
-          "backtest_verdict": "fail",
+          "backtest_verdict": "pass",
           "basel_zone": "green"
         },
         "metrics": {
           "es": {
-            "trace_id": "q1.var-b83767787159",
+            "trace_id": "q1.var-37af40d75f85",
             "trace_step": "es",
             "unit": "fraction_of_gross",
-            "value": 0.04698
+            "value": 0.021876
           },
           "es_amount": {
-            "trace_id": "q1.var-b83767787159",
+            "trace_id": "q1.var-37af40d75f85",
             "trace_step": "es_amount",
             "unit": "currency",
-            "value": 0.04898
+            "value": 0.023876
           },
           "gross_exposure": {
-            "trace_id": "q1.var-b83767787159",
+            "trace_id": "q1.var-37af40d75f85",
             "trace_step": "gross_exposure",
             "unit": "currency",
-            "value": 0.04998
+            "value": 0.024876
           },
           "var": {
-            "trace_id": "q1.var-b83767787159",
+            "trace_id": "q1.var-37af40d75f85",
             "trace_step": "var",
             "unit": "fraction_of_gross",
-            "value": 0.04598
+            "value": 0.020876
           },
           "var_amount": {
-            "trace_id": "q1.var-b83767787159",
+            "trace_id": "q1.var-37af40d75f85",
             "trace_step": "var_amount",
             "unit": "currency",
-            "value": 0.04798
+            "value": 0.022876
           }
         },
         "model_id": "q1.var",
@@ -2907,7 +2907,7 @@
             "assumptions": [
               "Fake model output."
             ],
-            "input_hash": "b83767787159afc6a366b05da2746be154158489372842ea2f3674a29fbb5c8b",
+            "input_hash": "37af40d75f85660a80b3b155c5c671fe88ad76ccd56e26fb64afb7a28d2f4b3a",
             "inputs": {
               "params": {
                 "backtest": true,
@@ -2921,66 +2921,66 @@
             },
             "model_id": "q1.var",
             "result": {
-              "es": 0.04698,
-              "es_amount": 0.04898,
-              "gross_exposure": 0.04998,
-              "var": 0.04598,
-              "var_amount": 0.04798
+              "es": 0.021876,
+              "es_amount": 0.023876,
+              "gross_exposure": 0.024876,
+              "var": 0.020876,
+              "var_amount": 0.022876
             },
             "steps": [
               {
                 "formula": "\\text{fake}",
                 "id": "var",
                 "note": "",
-                "substitution": "0.04598",
+                "substitution": "0.020876",
                 "table": null,
                 "title": "Value at Risk.",
                 "unit": "fraction_of_gross",
-                "value": 0.04598
+                "value": 0.020876
               },
               {
                 "formula": "\\text{fake}",
                 "id": "es",
                 "note": "",
-                "substitution": "0.04698",
+                "substitution": "0.021876",
                 "table": null,
                 "title": "Expected shortfall.",
                 "unit": "fraction_of_gross",
-                "value": 0.04698
+                "value": 0.021876
               },
               {
                 "formula": "\\text{fake}",
                 "id": "var_amount",
                 "note": "",
-                "substitution": "0.04798",
+                "substitution": "0.022876",
                 "table": null,
                 "title": "VaR x gross exposure.",
                 "unit": "currency",
-                "value": 0.04798
+                "value": 0.022876
               },
               {
                 "formula": "\\text{fake}",
                 "id": "es_amount",
                 "note": "",
-                "substitution": "0.04898",
+                "substitution": "0.023876",
                 "table": null,
                 "title": "ES x gross exposure.",
                 "unit": "currency",
-                "value": 0.04898
+                "value": 0.023876
               },
               {
                 "formula": "\\text{fake}",
                 "id": "gross_exposure",
                 "note": "",
-                "substitution": "0.04998",
+                "substitution": "0.024876",
                 "table": null,
                 "title": "Sum of |market value|.",
                 "unit": "currency",
-                "value": 0.04998
+                "value": 0.024876
               }
             ],
             "title": "FAKE Portfolio VaR and expected shortfall",
-            "trace_id": "q1.var-b83767787159",
+            "trace_id": "q1.var-37af40d75f85",
             "warnings": []
           }
         ],
@@ -3009,39 +3009,39 @@
       "output": {
         "findings": [],
         "labels": {
-          "backtest_verdict": "pass",
+          "backtest_verdict": "fail",
           "basel_zone": "green"
         },
         "metrics": {
           "es": {
-            "trace_id": "q1.var-74c193fb65b2",
+            "trace_id": "q1.var-fa1f6eaf29ee",
             "trace_step": "es",
             "unit": "fraction_of_gross",
-            "value": 0.033804
+            "value": 0.059852
           },
           "es_amount": {
-            "trace_id": "q1.var-74c193fb65b2",
+            "trace_id": "q1.var-fa1f6eaf29ee",
             "trace_step": "es_amount",
             "unit": "currency",
-            "value": 0.035804
+            "value": 0.061852
           },
           "gross_exposure": {
-            "trace_id": "q1.var-74c193fb65b2",
+            "trace_id": "q1.var-fa1f6eaf29ee",
             "trace_step": "gross_exposure",
             "unit": "currency",
-            "value": 0.036804
+            "value": 0.062852
           },
           "var": {
-            "trace_id": "q1.var-74c193fb65b2",
+            "trace_id": "q1.var-fa1f6eaf29ee",
             "trace_step": "var",
             "unit": "fraction_of_gross",
-            "value": 0.032804
+            "value": 0.058852
           },
           "var_amount": {
-            "trace_id": "q1.var-74c193fb65b2",
+            "trace_id": "q1.var-fa1f6eaf29ee",
             "trace_step": "var_amount",
             "unit": "currency",
-            "value": 0.034804
+            "value": 0.060852
           }
         },
         "model_id": "q1.var",
@@ -3059,7 +3059,7 @@
             "assumptions": [
               "Fake model output."
             ],
-            "input_hash": "74c193fb65b28a9fee4429ea02844728f8ba26bd8d759caf05a7d556711c7297",
+            "input_hash": "fa1f6eaf29eea228e295380aecd3ffdb3adeeca129a36833378a2e4859ea5753",
             "inputs": {
               "params": {
                 "backtest": true,
@@ -3073,66 +3073,66 @@
             },
             "model_id": "q1.var",
             "result": {
-              "es": 0.033804,
-              "es_amount": 0.035804,
-              "gross_exposure": 0.036804,
-              "var": 0.032804,
-              "var_amount": 0.034804
+              "es": 0.059852,
+              "es_amount": 0.061852,
+              "gross_exposure": 0.062852,
+              "var": 0.058852,
+              "var_amount": 0.060852
             },
             "steps": [
               {
                 "formula": "\\text{fake}",
                 "id": "var",
                 "note": "",
-                "substitution": "0.032804",
+                "substitution": "0.058852",
                 "table": null,
                 "title": "Value at Risk.",
                 "unit": "fraction_of_gross",
-                "value": 0.032804
+                "value": 0.058852
               },
               {
                 "formula": "\\text{fake}",
                 "id": "es",
                 "note": "",
-                "substitution": "0.033804",
+                "substitution": "0.059852",
                 "table": null,
                 "title": "Expected shortfall.",
                 "unit": "fraction_of_gross",
-                "value": 0.033804
+                "value": 0.059852
               },
               {
                 "formula": "\\text{fake}",
                 "id": "var_amount",
                 "note": "",
-                "substitution": "0.034804",
+                "substitution": "0.060852",
                 "table": null,
                 "title": "VaR x gross exposure.",
                 "unit": "currency",
-                "value": 0.034804
+                "value": 0.060852
               },
               {
                 "formula": "\\text{fake}",
                 "id": "es_amount",
                 "note": "",
-                "substitution": "0.035804",
+                "substitution": "0.061852",
                 "table": null,
                 "title": "ES x gross exposure.",
                 "unit": "currency",
-                "value": 0.035804
+                "value": 0.061852
               },
               {
                 "formula": "\\text{fake}",
                 "id": "gross_exposure",
                 "note": "",
-                "substitution": "0.036804",
+                "substitution": "0.062852",
                 "table": null,
                 "title": "Sum of |market value|.",
                 "unit": "currency",
-                "value": 0.036804
+                "value": 0.062852
               }
             ],
             "title": "FAKE Portfolio VaR and expected shortfall",
-            "trace_id": "q1.var-74c193fb65b2",
+            "trace_id": "q1.var-fa1f6eaf29ee",
             "warnings": []
           }
         ],
@@ -3161,39 +3161,39 @@
       "output": {
         "findings": [],
         "labels": {
-          "backtest_verdict": "fail",
+          "backtest_verdict": "pass",
           "basel_zone": "green"
         },
         "metrics": {
           "es": {
-            "trace_id": "q1.var-efbda93254c4",
+            "trace_id": "q1.var-3c194491eb06",
             "trace_step": "es",
             "unit": "fraction_of_gross",
-            "value": 0.057824
+            "value": 0.022738
           },
           "es_amount": {
-            "trace_id": "q1.var-efbda93254c4",
+            "trace_id": "q1.var-3c194491eb06",
             "trace_step": "es_amount",
             "unit": "currency",
-            "value": 0.059824
+            "value": 0.024738
           },
           "gross_exposure": {
-            "trace_id": "q1.var-efbda93254c4",
+            "trace_id": "q1.var-3c194491eb06",
             "trace_step": "gross_exposure",
             "unit": "currency",
-            "value": 0.060824
+            "value": 0.025738
           },
           "var": {
-            "trace_id": "q1.var-efbda93254c4",
+            "trace_id": "q1.var-3c194491eb06",
             "trace_step": "var",
             "unit": "fraction_of_gross",
-            "value": 0.056824
+            "value": 0.021738
           },
           "var_amount": {
-            "trace_id": "q1.var-efbda93254c4",
+            "trace_id": "q1.var-3c194491eb06",
             "trace_step": "var_amount",
             "unit": "currency",
-            "value": 0.058824
+            "value": 0.023738
           }
         },
         "model_id": "q1.var",
@@ -3212,7 +3212,7 @@
             "assumptions": [
               "Fake model output."
             ],
-            "input_hash": "efbda93254c4e3548f0375c9575921c83a45485d385383a5f25fb57bd5187e44",
+            "input_hash": "3c194491eb060f9359f520fe219abb2591b2917f83b55422eaed4ca1197e3e88",
             "inputs": {
               "params": {
                 "backtest": true,
@@ -3227,66 +3227,66 @@
             },
             "model_id": "q1.var",
             "result": {
-              "es": 0.057824,
-              "es_amount": 0.059824,
-              "gross_exposure": 0.060824,
-              "var": 0.056824,
-              "var_amount": 0.058824
+              "es": 0.022738,
+              "es_amount": 0.024738,
+              "gross_exposure": 0.025738,
+              "var": 0.021738,
+              "var_amount": 0.023738
             },
             "steps": [
               {
                 "formula": "\\text{fake}",
                 "id": "var",
                 "note": "",
-                "substitution": "0.056824",
+                "substitution": "0.021738",
                 "table": null,
                 "title": "Value at Risk.",
                 "unit": "fraction_of_gross",
-                "value": 0.056824
+                "value": 0.021738
               },
               {
                 "formula": "\\text{fake}",
                 "id": "es",
                 "note": "",
-                "substitution": "0.057824",
+                "substitution": "0.022738",
                 "table": null,
                 "title": "Expected shortfall.",
                 "unit": "fraction_of_gross",
-                "value": 0.057824
+                "value": 0.022738
               },
               {
                 "formula": "\\text{fake}",
                 "id": "var_amount",
                 "note": "",
-                "substitution": "0.058824",
+                "substitution": "0.023738",
                 "table": null,
                 "title": "VaR x gross exposure.",
                 "unit": "currency",
-                "value": 0.058824
+                "value": 0.023738
               },
               {
                 "formula": "\\text{fake}",
                 "id": "es_amount",
                 "note": "",
-                "substitution": "0.059824",
+                "substitution": "0.024738",
                 "table": null,
                 "title": "ES x gross exposure.",
                 "unit": "currency",
-                "value": 0.059824
+                "value": 0.024738
               },
               {
                 "formula": "\\text{fake}",
                 "id": "gross_exposure",
                 "note": "",
-                "substitution": "0.060824",
+                "substitution": "0.025738",
                 "table": null,
                 "title": "Sum of |market value|.",
                 "unit": "currency",
-                "value": 0.060824
+                "value": 0.025738
               }
             ],
             "title": "FAKE Portfolio VaR and expected shortfall",
-            "trace_id": "q1.var-efbda93254c4",
+            "trace_id": "q1.var-3c194491eb06",
             "warnings": []
           }
         ],
@@ -3315,39 +3315,39 @@
       "output": {
         "findings": [],
         "labels": {
-          "backtest_verdict": "fail",
+          "backtest_verdict": "pass",
           "basel_zone": "green"
         },
         "metrics": {
           "es": {
-            "trace_id": "q1.var-bf993580fb8e",
+            "trace_id": "q1.var-329b9c8a690f",
             "trace_step": "es",
             "unit": "fraction_of_gross",
-            "value": 0.048422
+            "value": 0.020884
           },
           "es_amount": {
-            "trace_id": "q1.var-bf993580fb8e",
+            "trace_id": "q1.var-329b9c8a690f",
             "trace_step": "es_amount",
             "unit": "currency",
-            "value": 0.050422
+            "value": 0.022884
           },
           "gross_exposure": {
-            "trace_id": "q1.var-bf993580fb8e",
+            "trace_id": "q1.var-329b9c8a690f",
             "trace_step": "gross_exposure",
             "unit": "currency",
-            "value": 0.051422
+            "value": 0.023884
           },
           "var": {
-            "trace_id": "q1.var-bf993580fb8e",
+            "trace_id": "q1.var-329b9c8a690f",
             "trace_step": "var",
             "unit": "fraction_of_gross",
-            "value": 0.047422
+            "value": 0.019884
           },
           "var_amount": {
-            "trace_id": "q1.var-bf993580fb8e",
+            "trace_id": "q1.var-329b9c8a690f",
             "trace_step": "var_amount",
             "unit": "currency",
-            "value": 0.049422
+            "value": 0.021884
           }
         },
         "model_id": "q1.var",
@@ -3366,7 +3366,7 @@
             "assumptions": [
               "Fake model output."
             ],
-            "input_hash": "bf993580fb8ef576231de1ff749adbb982b65a7e46f49c6c21ee18832989ec5d",
+            "input_hash": "329b9c8a690f58b3479abdbb9748ac8eb69a62bfc5533bdac47379eb5a58c9f7",
             "inputs": {
               "params": {
                 "backtest": true,
@@ -3381,66 +3381,66 @@
             },
             "model_id": "q1.var",
             "result": {
-              "es": 0.048422,
-              "es_amount": 0.050422,
-              "gross_exposure": 0.051422,
-              "var": 0.047422,
-              "var_amount": 0.049422
+              "es": 0.020884,
+              "es_amount": 0.022884,
+              "gross_exposure": 0.023884,
+              "var": 0.019884,
+              "var_amount": 0.021884
             },
             "steps": [
               {
                 "formula": "\\text{fake}",
                 "id": "var",
                 "note": "",
-                "substitution": "0.047422",
+                "substitution": "0.019884",
                 "table": null,
                 "title": "Value at Risk.",
                 "unit": "fraction_of_gross",
-                "value": 0.047422
+                "value": 0.019884
               },
               {
                 "formula": "\\text{fake}",
                 "id": "es",
                 "note": "",
-                "substitution": "0.048422",
+                "substitution": "0.020884",
                 "table": null,
                 "title": "Expected shortfall.",
                 "unit": "fraction_of_gross",
-                "value": 0.048422
+                "value": 0.020884
               },
               {
                 "formula": "\\text{fake}",
                 "id": "var_amount",
                 "note": "",
-                "substitution": "0.049422",
+                "substitution": "0.021884",
                 "table": null,
                 "title": "VaR x gross exposure.",
                 "unit": "currency",
-                "value": 0.049422
+                "value": 0.021884
               },
               {
                 "formula": "\\text{fake}",
                 "id": "es_amount",
                 "note": "",
-                "substitution": "0.050422",
+                "substitution": "0.022884",
                 "table": null,
                 "title": "ES x gross exposure.",
                 "unit": "currency",
-                "value": 0.050422
+                "value": 0.022884
               },
               {
                 "formula": "\\text{fake}",
                 "id": "gross_exposure",
                 "note": "",
-                "substitution": "0.051422",
+                "substitution": "0.023884",
                 "table": null,
                 "title": "Sum of |market value|.",
                 "unit": "currency",
-                "value": 0.051422
+                "value": 0.023884
               }
             ],
             "title": "FAKE Portfolio VaR and expected shortfall",
-            "trace_id": "q1.var-bf993580fb8e",
+            "trace_id": "q1.var-329b9c8a690f",
             "warnings": []
           }
         ],
@@ -3474,34 +3474,34 @@
         },
         "metrics": {
           "es": {
-            "trace_id": "q1.var-586fdefae437",
+            "trace_id": "q1.var-70c308118629",
             "trace_step": "es",
             "unit": "fraction_of_gross",
-            "value": 0.028273
+            "value": 0.033024
           },
           "es_amount": {
-            "trace_id": "q1.var-586fdefae437",
+            "trace_id": "q1.var-70c308118629",
             "trace_step": "es_amount",
             "unit": "currency",
-            "value": 0.030273
+            "value": 0.035024
           },
           "gross_exposure": {
-            "trace_id": "q1.var-586fdefae437",
+            "trace_id": "q1.var-70c308118629",
             "trace_step": "gross_exposure",
             "unit": "currency",
-            "value": 0.031273
+            "value": 0.036024
           },
           "var": {
-            "trace_id": "q1.var-586fdefae437",
+            "trace_id": "q1.var-70c308118629",
             "trace_step": "var",
             "unit": "fraction_of_gross",
-            "value": 0.027273
+            "value": 0.032024
           },
           "var_amount": {
-            "trace_id": "q1.var-586fdefae437",
+            "trace_id": "q1.var-70c308118629",
             "trace_step": "var_amount",
             "unit": "currency",
-            "value": 0.029273
+            "value": 0.034024
           }
         },
         "model_id": "q1.var",
@@ -3520,7 +3520,7 @@
             "assumptions": [
               "Fake model output."
             ],
-            "input_hash": "586fdefae437ff19bd7b4780ebd1bd7f42b8ca48758e08cb48cc552913244320",
+            "input_hash": "70c3081186298e4df47c73aa5154d2cd5c63b6b0b83ff4bbff8c41961110f3dc",
             "inputs": {
               "params": {
                 "backtest": true,
@@ -3535,66 +3535,66 @@
             },
             "model_id": "q1.var",
             "result": {
-              "es": 0.028273,
-              "es_amount": 0.030273,
-              "gross_exposure": 0.031273,
-              "var": 0.027273,
-              "var_amount": 0.029273
+              "es": 0.033024,
+              "es_amount": 0.035024,
+              "gross_exposure": 0.036024,
+              "var": 0.032024,
+              "var_amount": 0.034024
             },
             "steps": [
               {
                 "formula": "\\text{fake}",
                 "id": "var",
                 "note": "",
-                "substitution": "0.027273",
+                "substitution": "0.032024",
                 "table": null,
                 "title": "Value at Risk.",
                 "unit": "fraction_of_gross",
-                "value": 0.027273
+                "value": 0.032024
               },
               {
                 "formula": "\\text{fake}",
                 "id": "es",
                 "note": "",
-                "substitution": "0.028273",
+                "substitution": "0.033024",
                 "table": null,
                 "title": "Expected shortfall.",
                 "unit": "fraction_of_gross",
-                "value": 0.028273
+                "value": 0.033024
               },
               {
                 "formula": "\\text{fake}",
                 "id": "var_amount",
                 "note": "",
-                "substitution": "0.029273",
+                "substitution": "0.034024",
                 "table": null,
                 "title": "VaR x gross exposure.",
                 "unit": "currency",
-                "value": 0.029273
+                "value": 0.034024
               },
               {
                 "formula": "\\text{fake}",
                 "id": "es_amount",
                 "note": "",
-                "substitution": "0.030273",
+                "substitution": "0.035024",
                 "table": null,
                 "title": "ES x gross exposure.",
                 "unit": "currency",
-                "value": 0.030273
+                "value": 0.035024
               },
               {
                 "formula": "\\text{fake}",
                 "id": "gross_exposure",
                 "note": "",
-                "substitution": "0.031273",
+                "substitution": "0.036024",
                 "table": null,
                 "title": "Sum of |market value|.",
                 "unit": "currency",
-                "value": 0.031273
+                "value": 0.036024
               }
             ],
             "title": "FAKE Portfolio VaR and expected shortfall",
-            "trace_id": "q1.var-586fdefae437",
+            "trace_id": "q1.var-70c308118629",
             "warnings": []
           }
         ],
@@ -3628,34 +3628,34 @@
         },
         "metrics": {
           "es": {
-            "trace_id": "q1.var-b4f1b897bcae",
+            "trace_id": "q1.var-b16afcfcc4ad",
             "trace_step": "es",
             "unit": "fraction_of_gross",
-            "value": 0.046341
+            "value": 0.045652
           },
           "es_amount": {
-            "trace_id": "q1.var-b4f1b897bcae",
+            "trace_id": "q1.var-b16afcfcc4ad",
             "trace_step": "es_amount",
             "unit": "currency",
-            "value": 0.048341
+            "value": 0.047652
           },
           "gross_exposure": {
-            "trace_id": "q1.var-b4f1b897bcae",
+            "trace_id": "q1.var-b16afcfcc4ad",
             "trace_step": "gross_exposure",
             "unit": "currency",
-            "value": 0.049341
+            "value": 0.048652
           },
           "var": {
-            "trace_id": "q1.var-b4f1b897bcae",
+            "trace_id": "q1.var-b16afcfcc4ad",
             "trace_step": "var",
             "unit": "fraction_of_gross",
-            "value": 0.045341
+            "value": 0.044652
           },
           "var_amount": {
-            "trace_id": "q1.var-b4f1b897bcae",
+            "trace_id": "q1.var-b16afcfcc4ad",
             "trace_step": "var_amount",
             "unit": "currency",
-            "value": 0.047341
+            "value": 0.046652
           }
         },
         "model_id": "q1.var",
@@ -3674,7 +3674,7 @@
             "assumptions": [
               "Fake model output."
             ],
-            "input_hash": "b4f1b897bcaeeabfe1eb362561cc2e18b5fd77d07b7f274f75f4be7af655faca",
+            "input_hash": "b16afcfcc4adb147c8a7e878cc9167374f86cc96beb5d7832f99b2e33d3b43ab",
             "inputs": {
               "params": {
                 "backtest": true,
@@ -3689,66 +3689,66 @@
             },
             "model_id": "q1.var",
             "result": {
-              "es": 0.046341,
-              "es_amount": 0.048341,
-              "gross_exposure": 0.049341,
-              "var": 0.045341,
-              "var_amount": 0.047341
+              "es": 0.045652,
+              "es_amount": 0.047652,
+              "gross_exposure": 0.048652,
+              "var": 0.044652,
+              "var_amount": 0.046652
             },
             "steps": [
               {
                 "formula": "\\text{fake}",
                 "id": "var",
                 "note": "",
-                "substitution": "0.045341",
+                "substitution": "0.044652",
                 "table": null,
                 "title": "Value at Risk.",
                 "unit": "fraction_of_gross",
-                "value": 0.045341
+                "value": 0.044652
               },
               {
                 "formula": "\\text{fake}",
                 "id": "es",
                 "note": "",
-                "substitution": "0.046341",
+                "substitution": "0.045652",
                 "table": null,
                 "title": "Expected shortfall.",
                 "unit": "fraction_of_gross",
-                "value": 0.046341
+                "value": 0.045652
               },
               {
                 "formula": "\\text{fake}",
                 "id": "var_amount",
                 "note": "",
-                "substitution": "0.047341",
+                "substitution": "0.046652",
                 "table": null,
                 "title": "VaR x gross exposure.",
                 "unit": "currency",
-                "value": 0.047341
+                "value": 0.046652
               },
               {
                 "formula": "\\text{fake}",
                 "id": "es_amount",
                 "note": "",
-                "substitution": "0.048341",
+                "substitution": "0.047652",
                 "table": null,
                 "title": "ES x gross exposure.",
                 "unit": "currency",
-                "value": 0.048341
+                "value": 0.047652
               },
               {
                 "formula": "\\text{fake}",
                 "id": "gross_exposure",
                 "note": "",
-                "substitution": "0.049341",
+                "substitution": "0.048652",
                 "table": null,
                 "title": "Sum of |market value|.",
                 "unit": "currency",
-                "value": 0.049341
+                "value": 0.048652
               }
             ],
             "title": "FAKE Portfolio VaR and expected shortfall",
-            "trace_id": "q1.var-b4f1b897bcae",
+            "trace_id": "q1.var-b16afcfcc4ad",
             "warnings": []
           }
         ],
@@ -3781,34 +3781,34 @@
         },
         "metrics": {
           "history_days": {
-            "trace_id": "q1.data_quality-11259ebe2800",
+            "trace_id": "q1.data_quality-e25bcfc9983b",
             "trace_step": "history_days",
             "unit": "days",
-            "value": 0.014349
+            "value": 0.055211
           },
           "missing_share": {
-            "trace_id": "q1.data_quality-11259ebe2800",
+            "trace_id": "q1.data_quality-e25bcfc9983b",
             "trace_step": "missing_share",
             "unit": "fraction",
-            "value": 0.015349
+            "value": 0.056211
           },
           "n_positions": {
-            "trace_id": "q1.data_quality-11259ebe2800",
+            "trace_id": "q1.data_quality-e25bcfc9983b",
             "trace_step": "n_positions",
             "unit": "count",
-            "value": 0.013349
+            "value": 0.054211
           },
           "outlier_count": {
-            "trace_id": "q1.data_quality-11259ebe2800",
+            "trace_id": "q1.data_quality-e25bcfc9983b",
             "trace_step": "outlier_count",
             "unit": "count",
-            "value": 0.017349
+            "value": 0.058211
           },
           "stale_series": {
-            "trace_id": "q1.data_quality-11259ebe2800",
+            "trace_id": "q1.data_quality-e25bcfc9983b",
             "trace_step": "stale_series",
             "unit": "count",
-            "value": 0.016349
+            "value": 0.057211
           }
         },
         "model_id": "q1.data_quality",
@@ -3820,7 +3820,7 @@
             "assumptions": [
               "Fake model output."
             ],
-            "input_hash": "11259ebe2800dc6a895f701432dc25be5ca4121caf7c4e03757da59ae3b4b495",
+            "input_hash": "e25bcfc9983b3608b34d58333dbae5761e30be25caa0c76d49c5a05ad244b07d",
             "inputs": {
               "params": {
                 "stale_days": 5
@@ -3828,66 +3828,66 @@
             },
             "model_id": "q1.data_quality",
             "result": {
-              "history_days": 0.014349,
-              "missing_share": 0.015349,
-              "n_positions": 0.013349,
-              "outlier_count": 0.017349,
-              "stale_series": 0.016349
+              "history_days": 0.055211,
+              "missing_share": 0.056211,
+              "n_positions": 0.054211,
+              "outlier_count": 0.058211,
+              "stale_series": 0.057211
             },
             "steps": [
               {
                 "formula": "\\text{fake}",
                 "id": "n_positions",
                 "note": "",
-                "substitution": "0.013349",
+                "substitution": "0.054211",
                 "table": null,
                 "title": "Positions.",
                 "unit": "count",
-                "value": 0.013349
+                "value": 0.054211
               },
               {
                 "formula": "\\text{fake}",
                 "id": "history_days",
                 "note": "",
-                "substitution": "0.014349",
+                "substitution": "0.055211",
                 "table": null,
                 "title": "Length of the return history.",
                 "unit": "days",
-                "value": 0.014349
+                "value": 0.055211
               },
               {
                 "formula": "\\text{fake}",
                 "id": "missing_share",
                 "note": "",
-                "substitution": "0.015349",
+                "substitution": "0.056211",
                 "table": null,
                 "title": "Missing return values / all values.",
                 "unit": "fraction",
-                "value": 0.015349
+                "value": 0.056211
               },
               {
                 "formula": "\\text{fake}",
                 "id": "stale_series",
                 "note": "",
-                "substitution": "0.016349",
+                "substitution": "0.057211",
                 "table": null,
                 "title": "Series with a stale run.",
                 "unit": "count",
-                "value": 0.016349
+                "value": 0.057211
               },
               {
                 "formula": "\\text{fake}",
                 "id": "outlier_count",
                 "note": "",
-                "substitution": "0.017349",
+                "substitution": "0.058211",
                 "table": null,
                 "title": "Outlier returns.",
                 "unit": "count",
-                "value": 0.017349
+                "value": 0.058211
               }
             ],
             "title": "FAKE Market data quality",
-            "trace_id": "q1.data_quality-11259ebe2800",
+            "trace_id": "q1.data_quality-e25bcfc9983b",
             "warnings": []
           }
         ],

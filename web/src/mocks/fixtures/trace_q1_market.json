@@ -2,7 +2,7 @@
   "assumptions": [
     "Fake model output."
   ],
-  "input_hash": "d459a02db9402b6eb08273d4d7af32f7596d9142fc6b99ea18e4da1b0b5ed986",
+  "input_hash": "5db1b8866efaa13d9e800949053a8e2c213024e3564de1cd3f557c1063c2939e",
   "inputs": {
     "params": {
       "backtest": true,
@@ -16,65 +16,65 @@
   },
   "model_id": "q1.var",
   "result": {
-    "es": 0.052475,
-    "es_amount": 0.054475,
-    "gross_exposure": 0.055475,
-    "var": 0.051475,
-    "var_amount": 0.053475
+    "es": 0.0293,
+    "es_amount": 0.0313,
+    "gross_exposure": 0.0323,
+    "var": 0.0283,
+    "var_amount": 0.0303
   },
   "steps": [
     {
       "formula": "\\text{fake}",
       "id": "var",
       "note": "",
-      "substitution": "0.051475",
+      "substitution": "0.0283",
       "table": null,
       "title": "Value at Risk.",
       "unit": "fraction_of_gross",
-      "value": 0.051475
+      "value": 0.0283
     },
     {
       "formula": "\\text{fake}",
       "id": "es",
       "note": "",
-      "substitution": "0.052475",
+      "substitution": "0.0293",
       "table": null,
       "title": "Expected shortfall.",
       "unit": "fraction_of_gross",
-      "value": 0.052475
+      "value": 0.0293
     },
     {
       "formula": "\\text{fake}",
       "id": "var_amount",
       "note": "",
-      "substitution": "0.053475",
+      "substitution": "0.0303",
       "table": null,
       "title": "VaR x gross exposure.",
       "unit": "currency",
-      "value": 0.053475
+      "value": 0.0303
     },
     {
       "formula": "\\text{fake}",
       "id": "es_amount",
       "note": "",
-      "substitution": "0.054475",
+      "substitution": "0.0313",
       "table": null,
       "title": "ES x gross exposure.",
       "unit": "currency",
-      "value": 0.054475
+      "value": 0.0313
     },
     {
       "formula": "\\text{fake}",
       "id": "gross_exposure",
       "note": "",
-      "substitution": "0.055475",
+      "substitution": "0.0323",
       "table": null,
       "title": "Sum of |market value|.",
       "unit": "currency",
-      "value": 0.055475
+      "value": 0.0323
     }
   ],
   "title": "FAKE Portfolio VaR and expected shortfall",
-  "trace_id": "q1.var-d459a02db940",
+  "trace_id": "q1.var-5db1b8866efa",
   "warnings": []
 }

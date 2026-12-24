@@ -136,6 +136,8 @@ export interface MarketDataset {
   positions: MarketPosition[];
   dates: string[];
   returns: Record<string, (number | null)[]>;
+  /** Indices of missing returns per ticker; the returns there are placeholders. */
+  missing: Record<string, number[]>;
 }
 
 export interface BsAsset {
