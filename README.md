@@ -99,3 +99,7 @@ After changing the contract, run `python -m riskbot.app export` and then `npm ru
 ## Riskbot v1
 
 The original Windows desktop workstation (C# WPF with a Python engine) is documented in [docs/V1.md](docs/V1.md), with setup steps in [RUN.md](RUN.md).
+
+## License
+
+[MIT](LICENSE)
