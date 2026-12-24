@@ -134,7 +134,7 @@ not sector allocation.
 Discount rate 5 %; price multipliers 0.5 / 1 / 2; pathway decline 7 %/yr from 2020.
 
 Units: `market_value`, `evic` and `revenue` are read in currency units (USD assumed for carbon prices);
-revenue is divided by $10^6$ for intensities (see `CONTRACT_REQUESTS.md` #1).
+revenue is divided by $10^6$ for intensities.
 
 ## 5. `q3.data_quality`
 

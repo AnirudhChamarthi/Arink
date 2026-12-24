@@ -13,7 +13,8 @@ Requires Node 22 / npm 10.
 cd web
 npm install
 
-# Against the API (default base URL http://localhost:8000/v2; CORS allows http://localhost:5173)
+# Against the API, started from the repository root with `python -m riskbot.app api --no-auth`
+# (default base URL http://localhost:8000/v2; CORS allows http://localhost:5173)
 npm run dev
 VITE_API_BASE=http://my-host:8000/v2 npm run dev
 

@@ -1,4 +1,6 @@
-# How to run Riskbot
+# How to run Riskbot v1 (Windows desktop)
+
+For Riskbot v2, the web UI version, see the [README](README.md).
 
 Riskbot is a **WPF desktop app** plus a **local Python engine** on `http://127.0.0.1:8765`. The app can start the engine for you.
 
